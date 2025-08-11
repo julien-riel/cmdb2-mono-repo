@@ -1,0 +1,33 @@
+meta {
+  name: Get All Environments
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/environments
+  body: none
+  auth: none
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:3000/api
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("Should return environments list", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.have.property('success', true);
+    expect(res.getBody()).to.have.property('data');
+    expect(res.getBody().data).to.be.an('array');
+    
+    if (res.getBody().data.length > 0) {
+      expect(res.getBody().data[0]).to.have.property('env_id');
+      expect(res.getBody().data[0]).to.have.property('name');
+    }
+  });
+}

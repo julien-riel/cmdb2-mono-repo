@@ -1,0 +1,41 @@
+meta {
+  name: Create Relation Type
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/relation-types
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "hosts",
+    "src_class_id": 1,
+    "dst_class_id": 2,
+    "cardinality": "1:N",
+    "is_directional": true,
+    "description": "Server hosts application"
+  }
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:3000/api
+}
+
+assert {
+  res.status: eq 201
+}
+
+tests {
+  test("Should create relation type successfully", function() {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody()).to.have.property('success', true);
+    expect(res.getBody()).to.have.property('data');
+    expect(res.getBody().data).to.have.property('rel_type_id');
+    expect(res.getBody().data).to.have.property('name', 'hosts');
+    expect(res.getBody().data).to.have.property('is_directional', true);
+  });
+}

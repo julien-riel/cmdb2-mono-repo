@@ -1,0 +1,33 @@
+meta {
+  name: Get CI Transitive Relations
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/ci/{{ciId}}/relations/transitive
+  body: none
+  auth: none
+}
+
+params:query {
+  depth: 3
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:3000/api
+  ciId: 1
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("Should return transitive relations", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.have.property('success', true);
+    expect(res.getBody()).to.have.property('data');
+    expect(res.getBody().data).to.be.an('array');
+  });
+}

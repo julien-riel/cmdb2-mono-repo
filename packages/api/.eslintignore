@@ -1,0 +1,44 @@
+# Build output
+dist/
+build/
+
+# Dependencies
+node_modules/
+
+# Logs
+logs/
+*.log
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Coverage directory used by tools like istanbul
+coverage/
+
+# Compiled binary addons
+build/Release
+
+# Dependency directories
+jspm_packages/
+
+# Optional npm cache directory
+.npm
+
+# Optional eslint cache
+.eslintcache
+
+# Database migrations (if they contain generated code)
+migrations/*.js
+
+# Docker files
+docker-compose*.yml
+Dockerfile*
+
+# Documentation
+*.md
+
+# Configuration files that don't need linting
+tsconfig*.json
+jest.config.*

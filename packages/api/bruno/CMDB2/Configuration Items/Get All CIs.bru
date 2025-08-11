@@ -1,0 +1,41 @@
+meta {
+  name: Get All CIs
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/ci?page=1&limit=20
+  body: none
+  auth: none
+}
+
+params:query {
+  page: 1
+  limit: 20
+  ~class_id: 
+  ~status: 
+  ~env_id: 
+  ~search: 
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:3000/api
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("Should return CI list with pagination", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.have.property('success', true);
+    expect(res.getBody()).to.have.property('data');
+    expect(res.getBody()).to.have.property('meta');
+    expect(res.getBody().data).to.be.an('array');
+    expect(res.getBody().meta).to.have.property('total');
+    expect(res.getBody().meta).to.have.property('page');
+    expect(res.getBody().meta).to.have.property('limit');
+  });
+}

@@ -1,0 +1,52 @@
+{
+  "name": "cmdb2-mono-repo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CMDB2 Monorepo - API et Front-end",
+  "workspaces": [
+    "packages/api",
+    "packages/web"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:api": "npm run dev --workspace=@cmdb2/api",
+    "dev:web": "npm run dev --workspace=@cmdb2/web",
+    "build": "npm run build:api && npm run build:web",
+    "build:api": "npm run build --workspace=@cmdb2/api",
+    "build:web": "npm run build --workspace=@cmdb2/web",
+    "test": "npm run test:api && npm run test:web",
+    "test:api": "npm run test --workspace=@cmdb2/api",
+    "test:web": "npm run test --workspace=@cmdb2/web",
+    "lint": "npm run lint:api && npm run lint:web",
+    "lint:api": "npm run lint --workspace=@cmdb2/api",
+    "lint:web": "npm run lint --workspace=@cmdb2/web",
+    "clean": "npm run clean:api && npm run clean:web",
+    "clean:api": "npm run clean --workspace=@cmdb2/api",
+    "clean:web": "npm run clean --workspace=@cmdb2/web",
+    "install:all": "npm install",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/your-org/cmdb2-mono-repo.git"
+  },
+  "keywords": [
+    "cmdb",
+    "configuration-management",
+    "api",
+    "react",
+    "typescript",
+    "monorepo"
+  ],
+  "author": "",
+  "license": "MIT"
+}

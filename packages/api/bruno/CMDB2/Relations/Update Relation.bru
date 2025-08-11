@@ -1,0 +1,38 @@
+meta {
+  name: Update Relation
+  type: http
+  seq: 6
+}
+
+put {
+  url: {{baseUrl}}/relations/{{relationId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "status": "inactive",
+    "confidence": 0.8,
+    "discovered_by": "automated"
+  }
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:3000/api
+  relationId: 1
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("Should update relation successfully", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.have.property('success', true);
+    expect(res.getBody()).to.have.property('data');
+    expect(res.getBody().data).to.have.property('status', 'inactive');
+    expect(res.getBody().data).to.have.property('confidence', 0.8);
+  });
+}

@@ -1,0 +1,31 @@
+meta {
+  name: Get CI Relations
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/ci/{{ciId}}/relations
+  body: none
+  auth: none
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:3000/api
+  ciId: 1
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("Should return CI relations graph", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.have.property('success', true);
+    expect(res.getBody()).to.have.property('data');
+    expect(res.getBody().data).to.have.property('ci_id');
+    expect(res.getBody().data).to.have.property('outgoing_relations');
+    expect(res.getBody().data).to.have.property('incoming_relations');
+  });
+}

@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+dist/
+build/
+
+# Coverage reports
+coverage/
+
+# Logs
+logs/
+*.log
+
+# Environment files
+.env
+.env.*
+
+# Package files
+package-lock.json
+yarn.lock
+
+# Bruno API test collections (keep formatting as-is)
+bruno/
+
+# Migration files (SQL formatting should be preserved)
+migrations/
+
+# Test databases and temporary files
+*.db
+*.sqlite
+*.tmp
+
+# OS generated files
+.DS_Store
+Thumbs.db

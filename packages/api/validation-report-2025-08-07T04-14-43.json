@@ -1,0 +1,150 @@
+{
+  "integrity": {
+    "totalCIs": 0,
+    "totalRelations": 0,
+    "cisByClass": {},
+    "relationsByType": {},
+    "orphanedCIs": 0,
+    "errors": []
+  },
+  "performance": {
+    "tests": [
+      {
+        "name": "Comptage total des CIs",
+        "duration": 32,
+        "success": false,
+        "error": "Cannot read properties of undefined (reading 'total')",
+        "timestamp": "2025-08-07T04:14:42.836Z"
+      },
+      {
+        "name": "Comptage total des relations",
+        "duration": 12,
+        "success": false,
+        "error": "Cannot read properties of undefined (reading 'total')",
+        "timestamp": "2025-08-07T04:14:42.848Z"
+      },
+      {
+        "name": "Répartition des CIs par classe",
+        "duration": 14,
+        "success": false,
+        "error": "Cannot read properties of undefined (reading 'total')",
+        "timestamp": "2025-08-07T04:14:42.862Z"
+      },
+      {
+        "name": "Répartition des relations par type",
+        "duration": 13,
+        "success": false,
+        "error": "Cannot read properties of undefined (reading 'total')",
+        "timestamp": "2025-08-07T04:14:42.876Z"
+      },
+      {
+        "name": "Détection des CIs orphelins",
+        "duration": 151,
+        "success": true,
+        "result": "0 CIs orphelins détectés (sur échantillon de 50)",
+        "timestamp": "2025-08-07T04:14:43.027Z"
+      },
+      {
+        "name": "Recherche CIs (100 premiers)",
+        "duration": 17,
+        "success": true,
+        "result": "100 CIs récupérés",
+        "timestamp": "2025-08-07T04:14:43.045Z"
+      },
+      {
+        "name": "Recherche CIs avec pagination (offset 500)",
+        "duration": 14,
+        "success": true,
+        "result": "50 CIs récupérés",
+        "timestamp": "2025-08-07T04:14:43.059Z"
+      },
+      {
+        "name": "Recherche CIs par classe (VirtualMachine)",
+        "duration": 11,
+        "success": true,
+        "result": "100 VMs trouvées",
+        "timestamp": "2025-08-07T04:14:43.070Z"
+      },
+      {
+        "name": "Recherche CIs par nom (pattern)",
+        "duration": 38,
+        "success": true,
+        "result": "50 serveurs trouvés",
+        "timestamp": "2025-08-07T04:14:43.109Z"
+      },
+      {
+        "name": "Récupération CI avec attributs",
+        "duration": 18,
+        "success": true,
+        "result": "CI Backup-Platform-Strasbourg-311721-982 avec 3 attributs",
+        "timestamp": "2025-08-07T04:14:43.127Z"
+      },
+      {
+        "name": "Relations directes d'un CI",
+        "duration": 16,
+        "success": false,
+        "error": "Request failed with status code 400",
+        "timestamp": "2025-08-07T04:14:43.144Z"
+      },
+      {
+        "name": "Relations transitives (profondeur 2)",
+        "duration": 14,
+        "success": false,
+        "error": "Request failed with status code 400",
+        "timestamp": "2025-08-07T04:14:43.158Z"
+      },
+      {
+        "name": "Relations transitives (profondeur 4)",
+        "duration": 14,
+        "success": false,
+        "error": "Request failed with status code 400",
+        "timestamp": "2025-08-07T04:14:43.172Z"
+      },
+      {
+        "name": "Recherche relations par type (RunsOn)",
+        "duration": 12,
+        "success": true,
+        "result": "100 relations RunsOn trouvées",
+        "timestamp": "2025-08-07T04:14:43.184Z"
+      },
+      {
+        "name": "Historique d'un CI",
+        "duration": 21,
+        "success": true,
+        "result": "1 entrées d'historique pour Backup-Platform-Strasbourg-311721-982",
+        "timestamp": "2025-08-07T04:14:43.205Z"
+      },
+      {
+        "name": "Test de charge (10 requêtes parallèles)",
+        "duration": 67,
+        "success": true,
+        "result": "200 CIs récupérés en parallèle",
+        "timestamp": "2025-08-07T04:14:43.273Z"
+      },
+      {
+        "name": "Hiérarchie des classes",
+        "duration": 5,
+        "success": true,
+        "result": "17 classes dans la hiérarchie",
+        "timestamp": "2025-08-07T04:14:43.278Z"
+      }
+    ],
+    "summary": {
+      "averageResponseTime": 35,
+      "slowestQuery": {
+        "name": "Détection des CIs orphelins",
+        "duration": 151,
+        "success": true,
+        "result": "0 CIs orphelins détectés (sur échantillon de 50)",
+        "timestamp": "2025-08-07T04:14:43.027Z"
+      },
+      "fastestQuery": {
+        "name": "Hiérarchie des classes",
+        "duration": 5,
+        "success": true,
+        "result": "17 classes dans la hiérarchie",
+        "timestamp": "2025-08-07T04:14:43.278Z"
+      }
+    }
+  }
+}

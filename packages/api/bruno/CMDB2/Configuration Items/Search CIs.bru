@@ -1,0 +1,36 @@
+meta {
+  name: Search CIs
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/ci/search
+  body: none
+  auth: none
+}
+
+params:query {
+  ~search: server
+  ~class_name: 
+  ~external_key: 
+  ~page: 1
+  ~limit: 20
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:3000/api
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("Should return search results", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.have.property('success', true);
+    expect(res.getBody()).to.have.property('data');
+    expect(res.getBody().data).to.be.an('array');
+  });
+}
