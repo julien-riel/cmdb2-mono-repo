@@ -307,7 +307,15 @@ class AuthService {
         'relation:delete',
         'admin:read',
       ],
-      'cmdb-user': ['ci:admin', 'ci:create', 'ci:read', 'ci:update', 'relation:create', 'relation:read', 'relation:update'],
+      'cmdb-user': [
+        'ci:admin',
+        'ci:create',
+        'ci:read',
+        'ci:update',
+        'relation:create',
+        'relation:read',
+        'relation:update',
+      ],
       'cmdb-readonly': ['ci:read', 'relation:read'],
       // Support for legacy role names
       Admin: [
@@ -324,7 +332,15 @@ class AuthService {
         'relation:delete',
         'admin:read',
       ],
-      User: ['ci:admin', 'ci:create', 'ci:read', 'ci:update', 'relation:create', 'relation:read', 'relation:update'],
+      User: [
+        'ci:admin',
+        'ci:create',
+        'ci:read',
+        'ci:update',
+        'relation:create',
+        'relation:read',
+        'relation:update',
+      ],
       ReadOnly: ['ci:read', 'relation:read'],
     }
 

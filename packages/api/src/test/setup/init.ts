@@ -53,8 +53,9 @@ export const setupTestSuite = async (suiteName: string): Promise<string> => {
   // Mettre à jour le nom de la BD pour cette suite
   process.env.DB_NAME = suiteDbName;
 
-  // Désactiver le rate limiting pour les tests
+  // Désactiver le rate limiting et l'authentification JWT pour les tests
   process.env.SKIP_RATE_LIMIT = 'true';
+  process.env.JWT_SKIP_VALIDATION = 'true';
   process.env.NODE_ENV = 'test';
 
   // Utiliser la fonction commune d'initialisation

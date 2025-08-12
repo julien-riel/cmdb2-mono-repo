@@ -10,6 +10,7 @@ process.env.NODE_ENV = 'test';
 process.env.PORT = '3001';
 process.env.LOG_LEVEL = 'silent';
 process.env.DB_NAME = 'cmdb-test';
+process.env.JWT_SKIP_VALIDATION = 'true';  // Désactiver l'authentification JWT pour les tests
 
 // Global test timeout
 jest.setTimeout(90000); // Ajusté à 90s basé sur les tests réels
