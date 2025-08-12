@@ -13,7 +13,8 @@ KEYCLOAK_URL="http://localhost:8080"
 ADMIN_USER="admin"
 ADMIN_PASSWORD="admin"
 REALM_NAME="cmdb"
-CLIENT_ID="cmdb-api"
+API_CLIENT_ID="cmdb-api"
+FRONTEND_CLIENT_ID="cmdb-frontend"
 
 # Fonction pour attendre que Keycloak soit prêt
 wait_for_keycloak() {
@@ -86,13 +87,13 @@ create_realm() {
 }
 
 # Fonction pour créer le client CMDB API
-create_client() {
+create_api_client() {
     local token="$1"
     
-    echo "🔧 Création du client '$CLIENT_ID'..."
+    echo "🔧 Création du client API '$API_CLIENT_ID'..."
     
     local client_config='{
-        "clientId": "'$CLIENT_ID'",
+        "clientId": "'$API_CLIENT_ID'",
         "name": "CMDB API Client",
         "description": "Client pour l'\''API CMDB",
         "enabled": true,
@@ -142,7 +143,76 @@ create_client() {
         -H "Content-Type: application/json" \
         -d "$client_config" || true
     
-    echo "✅ Client '$CLIENT_ID' créé (ou existe déjà)"
+    echo "✅ Client API '$API_CLIENT_ID' créé (ou existe déjà)"
+}
+
+# Fonction pour créer le client CMDB Frontend
+create_frontend_client() {
+    local token="$1"
+    
+    echo "🔧 Création du client frontend '$FRONTEND_CLIENT_ID'..."
+    
+    local client_config='{
+        "clientId": "'$FRONTEND_CLIENT_ID'",
+        "name": "CMDB Frontend Client",
+        "description": "Client pour l'\''interface web CMDB",
+        "enabled": true,
+        "publicClient": true,
+        "bearerOnly": false,
+        "standardFlowEnabled": true,
+        "directAccessGrantsEnabled": true,
+        "serviceAccountsEnabled": false,
+        "protocol": "openid-connect",
+        "rootUrl": "http://localhost:5173",
+        "baseUrl": "http://localhost:5173",
+        "adminUrl": "http://localhost:5173",
+        "redirectUris": [
+            "http://localhost:5173/*"
+        ],
+        "webOrigins": [
+            "http://localhost:5173"
+        ],
+        "attributes": {
+            "access.token.lifespan": "3600",
+            "access.token.signed.response.alg": "RS256"
+        },
+        "protocolMappers": [
+            {
+                "name": "roles",
+                "protocol": "openid-connect",
+                "protocolMapper": "oidc-usermodel-realm-role-mapper",
+                "consentRequired": false,
+                "config": {
+                    "claim.name": "roles",
+                    "jsonType.label": "String",
+                    "multivalued": "true",
+                    "userinfo.token.claim": "true",
+                    "id.token.claim": "true",
+                    "access.token.claim": "true"
+                }
+            },
+            {
+                "name": "groups",
+                "protocol": "openid-connect",
+                "protocolMapper": "oidc-group-membership-mapper",
+                "consentRequired": false,
+                "config": {
+                    "claim.name": "groups",
+                    "full.path": "false",
+                    "id.token.claim": "true",
+                    "access.token.claim": "true",
+                    "userinfo.token.claim": "true"
+                }
+            }
+        ]
+    }'
+    
+    curl -s -X POST "$KEYCLOAK_URL/admin/realms/$REALM_NAME/clients" \
+        -H "Authorization: Bearer $token" \
+        -H "Content-Type: application/json" \
+        -d "$client_config" || true
+    
+    echo "✅ Client frontend '$FRONTEND_CLIENT_ID' créé (ou existe déjà)"
 }
 
 # Fonction pour créer les rôles
@@ -291,7 +361,8 @@ main() {
     
     # Configuration complète
     create_realm "$admin_token"
-    create_client "$admin_token"
+    create_api_client "$admin_token"
+    create_frontend_client "$admin_token"
     create_roles "$admin_token"
     create_groups "$admin_token"
     create_test_users "$admin_token"
@@ -307,7 +378,8 @@ main() {
     echo ""
     echo "🔧 Configuration CMDB:"
     echo "   Realm: $REALM_NAME"
-    echo "   Client ID: $CLIENT_ID"
+    echo "   Client API: $API_CLIENT_ID"
+    echo "   Client Frontend: $FRONTEND_CLIENT_ID"
     echo "   Issuer: $KEYCLOAK_URL/realms/$REALM_NAME"
     echo "   JWKS: $KEYCLOAK_URL/realms/$REALM_NAME/protocol/openid-connect/certs"
     echo ""
