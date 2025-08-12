@@ -1,40 +1,129 @@
-version: '3.8'
-
 services:
+  # PostgreSQL Database - Core service for all packages
   postgres:
     image: postgres:15-alpine
+    container_name: cmdb-postgres
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: cmdb_user
-      POSTGRES_PASSWORD: cmdb_password
       POSTGRES_DB: cmdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_INITDB_ARGS: '--auth-host=scram-sha-256 --auth-local=scram-sha-256'
     ports:
-      - "5432:5432"
+      - '5432:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./packages/api/scripts/init-db.sql:/docker-entrypoint-initdb.d/01-init.sql
+      - ./packages/api/scripts/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U cmdb_user -d cmdb"]
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d cmdb']
       interval: 10s
       timeout: 5s
       retries: 5
 
+  # Keycloak Authentication Service
   keycloak:
-    image: quay.io/keycloak/keycloak:22.0
+    image: quay.io/keycloak/keycloak:23.0
+    container_name: cmdb-keycloak
+    command: start-dev
     environment:
       KEYCLOAK_ADMIN: admin
       KEYCLOAK_ADMIN_PASSWORD: admin
       KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
-      KC_DB_USERNAME: cmdb_user
-      KC_DB_PASSWORD: cmdb_password
-    command: start-dev
+      KC_DB_USERNAME: postgres
+      KC_DB_PASSWORD: password
+      KC_HOSTNAME_STRICT: false
+      KC_HTTP_ENABLED: true
     ports:
-      - "8080:8080"
+      - '8080:8080'
     depends_on:
       postgres:
         condition: service_healthy
     profiles:
       - auth
+      - full
+
+  # PgAdmin - Database Management Interface (Development)
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: cmdb-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+    ports:
+      - '8082:80'
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    profiles:
+      - dev
+      - full
+
+  # API Service (optional - for containerized development)
+  api:
+    build:
+      context: ./packages/api
+      dockerfile: Dockerfile
+    container_name: cmdb-api
+    restart: unless-stopped
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://postgres:password@postgres:5432/cmdb
+      JWT_SECRET: ${JWT_SECRET:-development-secret}
+      SKIP_JWT: ${SKIP_JWT:-false}
+      KEYCLOAK_REALM_URL: ${KEYCLOAK_REALM_URL:-http://keycloak:8080/realms/master}
+      KEYCLOAK_CLIENT_ID: ${KEYCLOAK_CLIENT_ID:-cmdb-api}
+    ports:
+      - '3000:3000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./packages/api:/app
+      - /app/node_modules
+    profiles:
+      - api
+      - full
+
+  # Web Service (optional - for containerized development)
+  web:
+    build:
+      context: ./packages/web
+      dockerfile: Dockerfile
+    container_name: cmdb-web
+    restart: unless-stopped
+    environment:
+      NODE_ENV: development
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3000/api}
+      NEXT_PUBLIC_KEYCLOAK_URL: ${NEXT_PUBLIC_KEYCLOAK_URL:-http://localhost:8080}
+      NEXT_PUBLIC_KEYCLOAK_REALM: ${NEXT_PUBLIC_KEYCLOAK_REALM:-master}
+      NEXT_PUBLIC_KEYCLOAK_CLIENT_ID: ${NEXT_PUBLIC_KEYCLOAK_CLIENT_ID:-cmdb-web}
+    ports:
+      - '3001:3000'
+    depends_on:
+      - api
+    volumes:
+      - ./packages/web:/app
+      - /app/node_modules
+      - /app/.next
+    profiles:
+      - web
+      - full
 
 volumes:
   postgres_data:
+    driver: local
+  pgadmin_data:
+    driver: local
+
+# Usage:
+# - Basic (PostgreSQL only): docker-compose up -d
+# - With Auth: docker-compose --profile auth up -d
+# - Development: docker-compose --profile dev up -d
+# - Full stack: docker-compose --profile full up -d
+# - API development: docker-compose --profile api up -d
+# - Web development: docker-compose --profile web --profile api up -d

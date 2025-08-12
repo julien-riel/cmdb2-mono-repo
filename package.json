@@ -24,7 +24,7 @@
     "clean:api": "npm run clean --workspace=@cmdb2/api",
     "clean:web": "npm run clean --workspace=@cmdb2/web",
     "install:all": "npm install",
-    "docker:up": "docker-compose up -d",
+    "docker:up": "docker-compose --profile auth up -d",
     "docker:down": "docker-compose down",
     "docker:logs": "docker-compose logs -f"
   },
