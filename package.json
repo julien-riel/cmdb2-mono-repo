@@ -9,8 +9,10 @@
   ],
   "scripts": {
     "dev": "concurrently \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:auth": "concurrently \"npm run dev:api\" \"npm run dev:web:auth\"",
     "dev:api": "npm run dev --workspace=@cmdb2/api",
     "dev:web": "npm run dev --workspace=@cmdb2/web",
+    "dev:web:auth": "VITE_AUTH_MODE=keycloak npm run dev --workspace=@cmdb2/web",
     "build": "npm run build:api && npm run build:web",
     "keycloak:setup": "./keycloak/setup-keycloak.sh",
     "build:api": "npm run build --workspace=@cmdb2/api",

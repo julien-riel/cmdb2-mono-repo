@@ -155,6 +155,7 @@ L'API sera accessible sur http://localhost:3000 et le front-end sur http://local
 
 ## Documentation
 
+- [Guide d'authentification](AUTHENTICATION.md)
 - [Documentation API](packages/api/README.md)
 - [Documentation Front-end](packages/web/README.md)
 - [Guide de configuration](packages/api/CONFIGURATION.md)
@@ -183,6 +184,31 @@ npm install -D concurrently
 2. Commiter les changements : `git commit -m "feat: description"`
 3. Pousser la branche : `git push origin feature/ma-feature`
 4. Créer une Pull Request
+
+## Tests avancés avec Claude Code
+
+### Configuration du serveur MCP Playwright
+
+Pour bénéficier de tests automatisés avancés directement depuis Claude Code, vous pouvez configurer le serveur MCP (Model Context Protocol) de Playwright :
+
+```bash
+# Ajouter le serveur Playwright MCP
+claude mcp add playwright -- npx -y @playwright/mcp@latest
+```
+
+### Utilisation après configuration
+
+Une fois le serveur MCP Playwright configuré, vous pourrez utiliser des commandes en langage naturel pour :
+
+- **Tests d'authentification** : "Teste le flux de connexion avec l'utilisateur admin@cmdb.local"
+- **Tests de navigation** : "Vérifie que la navigation entre les pages CI fonctionne correctement"
+- **Tests responsive** : "Prends une capture d'écran de la page Dashboard sur mobile"
+- **Tests de formulaires** : "Teste la création d'un nouveau Configuration Item avec validation"
+- **Tests de recherche** : "Vérifie que la recherche de CI retourne des résultats filtrés"
+- **Tests d'erreurs** : "Teste la gestion des erreurs 404 et 500"
+- **Tests de performance** : "Vérifie que la liste des CI se charge en moins de 2 secondes"
+
+Cette intégration permet d'exécuter et de déboguer les tests E2E directement depuis l'interface Claude Code, sans avoir à basculer entre différents outils.
 
 ## License
 
