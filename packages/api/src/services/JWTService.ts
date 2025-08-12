@@ -12,16 +12,13 @@ export class JWTService {
   private keyCache = new Map<string, string>();
 
   constructor(private config: OIDCConfig) {
-    // Configuration du client JWKS avec cache et rate limiting
+    // Configuration du client JWKS simplifiée pour éviter les erreurs de cache
     this.jwksClient = jwksClient({
       jwksUri: config.jwksUri,
-      cache: true,
-      cacheMaxAge: 3600 * 1000, // 1 heure de cache
-      rateLimit: true,
-      jwksRequestsPerMinute: 10,
-      jwksRequestsPerSecond: 1,
-      timeout: 5000, // 5 secondes de timeout
-      strictSsl: true,
+      cache: false, // Désactiver le cache pour éviter les erreurs
+      rateLimit: false, // Désactiver le rate limiting en dev
+      timeout: 30000, // 30 secondes de timeout
+      strictSsl: false, // Désactiver pour le développement local
     });
 
     logger.info('JWTService initialisé', {

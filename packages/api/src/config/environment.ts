@@ -51,11 +51,11 @@ export function loadEnvironmentConfig(): EnvironmentConfig {
     dotenv.config({ path: defaultEnvPath });
   }
 
-  // Charger le fichier spécifique à l'environnement
+  // Charger le fichier spécifique à l'environnement (sans override pour que les variables d'environnement aient la priorité)
   const envSpecificPath = path.resolve(process.cwd(), `.env.${nodeEnv}`);
   if (fs.existsSync(envSpecificPath)) {
     logger.info(`📁 Chargement de la configuration: .env.${nodeEnv}`);
-    dotenv.config({ path: envSpecificPath, override: true });
+    dotenv.config({ path: envSpecificPath, override: false });
   } else {
     logger.warn(`⚠️  Fichier .env.${nodeEnv} non trouvé, utilisation de la configuration par défaut`);
   }

@@ -9,8 +9,9 @@
   ],
   "scripts": {
     "dev": "concurrently \"npm run dev:api\" \"npm run dev:web\"",
-    "dev:auth": "concurrently \"npm run dev:api\" \"npm run dev:web:auth\"",
-    "dev:api": "npm run dev --workspace=@cmdb2/api",
+    "dev:auth": "concurrently \"npm run dev:api:auth\" \"npm run dev:web:auth\"",
+    "dev:api": "NODE_ENV=development.noauth npm run dev --workspace=@cmdb2/api",
+    "dev:api:auth": "JWT_SKIP_VALIDATION=false npm run dev --workspace=@cmdb2/api",
     "dev:web": "npm run dev --workspace=@cmdb2/web",
     "dev:web:auth": "VITE_AUTH_MODE=keycloak npm run dev --workspace=@cmdb2/web",
     "build": "npm run build:api && npm run build:web",

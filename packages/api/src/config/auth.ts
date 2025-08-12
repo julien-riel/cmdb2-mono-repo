@@ -28,6 +28,7 @@ export const authConfig: AuthConfig = {
     jwksUri: envConfig.OIDC_JWKS_URI,
     audience: envConfig.OIDC_AUDIENCE,
     algorithms: envConfig.OIDC_ALGORITHMS.split(',').map(alg => alg.trim()),
+    cacheTtl: envConfig.JWT_CACHE_TTL,
   },
   jwt: {
     skipValidation: envConfig.JWT_SKIP_VALIDATION,

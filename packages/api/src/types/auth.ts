@@ -9,6 +9,7 @@ export interface OIDCConfig {
   jwksUri: string; // ex: https://login.microsoftonline.com/<tenant>/discovery/v2.0/keys
   audience: string; // client_id de votre application
   algorithms: string[]; // ['RS256']
+  cacheTtl?: number; // TTL du cache JWKS en secondes
 }
 
 /**
