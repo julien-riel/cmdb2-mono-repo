@@ -12,6 +12,7 @@
     "dev:api": "npm run dev --workspace=@cmdb2/api",
     "dev:web": "npm run dev --workspace=@cmdb2/web",
     "build": "npm run build:api && npm run build:web",
+    "keycloak:setup": "./keycloak/setup-keycloak.sh",
     "build:api": "npm run build --workspace=@cmdb2/api",
     "build:web": "npm run build --workspace=@cmdb2/web",
     "test": "npm run test:api && npm run test:web",
