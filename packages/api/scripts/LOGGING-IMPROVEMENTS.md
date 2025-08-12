@@ -1,6 +1,7 @@
 # Améliorations du Logging - Scripts de Génération de Données
 
 ## 🎯 **Objectif**
+
 Améliorer la visibilité sur les types d'objets en cours de chargement pendant la génération de données à grande échelle.
 
 ## ✅ **Améliorations Apportées**
@@ -8,12 +9,14 @@ Améliorer la visibilité sur les types d'objets en cours de chargement pendant 
 ### **1. Logging par Type d'Objet**
 
 **Avant :**
+
 ```
 📦 Traitement du lot 16/919 (10 éléments)
 📦 Traitement du lot 17/919 (10 éléments)
 ```
 
 **Après :**
+
 ```
 📦 Lot 16/919: 10 VirtualMachine
 📦 Lot 17/919: 8 ApplicationService (+1 autres types)
@@ -23,6 +26,7 @@ Améliorer la visibilité sur les types d'objets en cours de chargement pendant 
 ### **2. Compteurs par Type de CI**
 
 **Statistiques détaillées par classe :**
+
 ```javascript
 ciTypeStats: {
   Location: { created: 6, skipped: 0 },
@@ -36,6 +40,7 @@ ciTypeStats: {
 ### **3. Statistiques Intermédiaires**
 
 **Affichage pendant l'exécution :**
+
 ```
 📊 STATISTIQUES INTERMÉDIAIRES
 ⏱️ Temps écoulé: 125.3s
@@ -52,6 +57,7 @@ ciTypeStats: {
 ### **4. Statistiques Finales Enrichies**
 
 **Pourcentages et détails complets :**
+
 ```
 📊 STATISTIQUES FINALES DE GÉNÉRATION
 ⏱️ Durée totale: 287.4s
@@ -70,6 +76,7 @@ ciTypeStats: {
 ### **5. Logging des Lots Intelligent**
 
 **Détection automatique du type dominant :**
+
 - Si un lot contient majoritairement des VMs → "📦 Lot X: 10 VirtualMachine"
 - Si mélangé → "📦 Lot X: 8 ApplicationService (+2 autres types)"
 - Résumé immédiat des résultats par lot
@@ -77,16 +84,19 @@ ciTypeStats: {
 ## 🚀 **Bénéfices**
 
 ### **Visibilité Améliorée**
+
 - ✅ **Savoir immédiatement** quel type d'objet est en cours de traitement
 - ✅ **Suivre la progression** par type de CI en temps réel
 - ✅ **Identifier rapidement** les types qui posent problème
 
 ### **Debugging Facilité**
+
 - ✅ **Localiser les erreurs** par type d'objet
 - ✅ **Comprendre les patterns** d'échec (ex: 90% de réussite pour les VMs)
 - ✅ **Optimiser** les types qui prennent le plus de temps
 
 ### **Monitoring de Performance**
+
 - ✅ **Comparer** les taux de création par type
 - ✅ **Détecter** les goulets d'étranglement
 - ✅ **Valider** que la distribution est conforme aux attentes
@@ -104,6 +114,7 @@ npm run test:mini
 ```
 
 **Exemple de sortie typique :**
+
 ```
 🏢 Génération des sites...
 🖥️ Génération des serveurs physiques...

@@ -43,7 +43,7 @@ describe('RelationCreate - Tests simples', () => {
 
   it('affiche les éléments de base du composant', () => {
     renderComponent()
-    
+
     expect(screen.getByText('Créer une nouvelle relation')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /retour/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /créer la relation/i })).toBeInTheDocument()
@@ -51,25 +51,25 @@ describe('RelationCreate - Tests simples', () => {
 
   it('navigue vers la page précédente quand on clique sur Retour', () => {
     renderComponent()
-    
+
     const backButton = screen.getByRole('button', { name: /retour/i })
     fireEvent.click(backButton)
-    
+
     expect(mockNavigate).toHaveBeenCalledWith('/relations')
   })
 
   it('navigue vers la page précédente quand on clique sur Annuler', () => {
     renderComponent()
-    
+
     const cancelButton = screen.getByRole('button', { name: /annuler/i })
     fireEvent.click(cancelButton)
-    
+
     expect(mockNavigate).toHaveBeenCalledWith('/relations')
   })
 
   it('affiche les champs de formulaire requis', () => {
     renderComponent()
-    
+
     expect(screen.getByLabelText(/ci source/i)).toBeInTheDocument()
     expect(screen.getByLabelText(/ci cible/i)).toBeInTheDocument()
     expect(screen.getByLabelText(/type de relation/i)).toBeInTheDocument()
@@ -77,7 +77,7 @@ describe('RelationCreate - Tests simples', () => {
 
   it('affiche le breadcrumb correct', () => {
     renderComponent()
-    
+
     expect(screen.getByText('Relations')).toBeInTheDocument()
     expect(screen.getByText('Créer')).toBeInTheDocument()
   })

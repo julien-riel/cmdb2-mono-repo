@@ -1,9 +1,6 @@
 import React from 'react'
 import { Modal, Descriptions, Tag, Badge, Spin, Empty, List, Typography, Space } from 'antd'
-import {
-  ArrowRightOutlined,
-  SwapOutlined,
-} from '@ant-design/icons'
+import { ArrowRightOutlined, SwapOutlined } from '@ant-design/icons'
 import { useRelationType, useRelationTypeUsage } from '@/hooks/useRelationTypes'
 import { useClasses } from '@/hooks/useClasses'
 import type { CIRelationType } from '@/services/relationType.service'
@@ -77,7 +74,7 @@ export const RelationTypeDetail: React.FC<RelationTypeDetailProps> = ({
             <Descriptions.Item label="Nom">
               <Text strong>{relationType.name}</Text>
             </Descriptions.Item>
-            
+
             <Descriptions.Item label="Description">
               {relationType.description || <Text type="secondary">Aucune description</Text>}
             </Descriptions.Item>

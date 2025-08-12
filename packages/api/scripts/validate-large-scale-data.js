@@ -2,7 +2,7 @@
 
 /**
  * Script de validation et test de performance pour les données à grande échelle
- * 
+ *
  * Ce script vérifie l'intégrité des données générées par populate-large-scale-data.js
  * et effectue des tests de performance sur diverses requêtes CMDB.
  */
@@ -49,11 +49,11 @@ const results = {
 async function measureTime(name, fn) {
   console.log(`⏱️ Démarrage du test: ${name}`);
   const startTime = Date.now();
-  
+
   try {
     const result = await fn();
     const duration = Date.now() - startTime;
-    
+
     const testResult = {
       name,
       duration,
@@ -61,14 +61,13 @@ async function measureTime(name, fn) {
       result: result || 'OK',
       timestamp: new Date().toISOString(),
     };
-    
+
     results.performance.tests.push(testResult);
     console.log(`✅ ${name}: ${duration}ms`);
     return result;
-    
   } catch (error) {
     const duration = Date.now() - startTime;
-    
+
     const testResult = {
       name,
       duration,
@@ -76,7 +75,7 @@ async function measureTime(name, fn) {
       error: error.message,
       timestamp: new Date().toISOString(),
     };
-    
+
     results.performance.tests.push(testResult);
     console.error(`❌ ${name}: ${duration}ms - ${error.message}`);
     return null;
@@ -101,7 +100,7 @@ async function apiCall(method, endpoint, data = null) {
  */
 async function runIntegrityChecks() {
   console.log('\n' + '='.repeat(60));
-  console.log('🔍 TESTS D\'INTÉGRITÉ DES DONNÉES');
+  console.log("🔍 TESTS D'INTÉGRITÉ DES DONNÉES");
   console.log('='.repeat(60));
 
   // 1. Vérifier le nombre total de CIs
@@ -142,8 +141,9 @@ async function runIntegrityChecks() {
   await measureTime('Détection des CIs orphelins', async () => {
     const response = await apiCall('get', '/ci?limit=100');
     let orphanCount = 0;
-    
-    for (const ci of response.data.slice(0, 50)) { // Test sur 50 CIs échantillon
+
+    for (const ci of response.data.slice(0, 50)) {
+      // Test sur 50 CIs échantillon
       try {
         const relations = await apiCall('get', `/ci/${ci.ci_id}/relations?limit=1`);
         if (relations.pagination.total === 0) {
@@ -153,7 +153,7 @@ async function runIntegrityChecks() {
         // Ignore les erreurs pour les CIs individuels
       }
     }
-    
+
     results.integrity.orphanedCIs = orphanCount;
     return `${orphanCount} CIs orphelins détectés (sur échantillon de 50)`;
   });
@@ -207,7 +207,7 @@ async function runPerformanceTests() {
   });
 
   // 6. Relations directes d'un CI
-  await measureTime('Relations directes d\'un CI', async () => {
+  await measureTime("Relations directes d'un CI", async () => {
     const ciResponse = await apiCall('get', '/ci?limit=10');
     if (ciResponse.data.length > 0) {
       // Trouver un CI avec des relations
@@ -218,7 +218,7 @@ async function runPerformanceTests() {
         }
       }
     }
-    return 'Aucune relation trouvée dans l\'échantillon';
+    return "Aucune relation trouvée dans l'échantillon";
   });
 
   // 7. Relations transitives (test de performance critique)
@@ -253,7 +253,7 @@ async function runPerformanceTests() {
   });
 
   // 10. Historique d'un CI (test système d'historisation)
-  await measureTime('Historique d\'un CI', async () => {
+  await measureTime("Historique d'un CI", async () => {
     const ciResponse = await apiCall('get', '/ci?limit=5');
     if (ciResponse.data.length > 0) {
       for (const ci of ciResponse.data) {
@@ -267,7 +267,7 @@ async function runPerformanceTests() {
         }
       }
     }
-    return 'Aucun historique trouvé dans l\'échantillon';
+    return "Aucun historique trouvé dans l'échantillon";
   });
 
   // 11. Test de charge - requêtes multiples parallèles
@@ -293,7 +293,7 @@ async function runPerformanceTests() {
  */
 function calculatePerformanceStats() {
   const successfulTests = results.performance.tests.filter(t => t.success);
-  
+
   if (successfulTests.length === 0) {
     return;
   }
@@ -301,12 +301,12 @@ function calculatePerformanceStats() {
   const totalTime = successfulTests.reduce((sum, test) => sum + test.duration, 0);
   results.performance.summary.averageResponseTime = Math.round(totalTime / successfulTests.length);
 
-  results.performance.summary.slowestQuery = successfulTests.reduce((slowest, test) => 
-    test.duration > slowest.duration ? test : slowest
+  results.performance.summary.slowestQuery = successfulTests.reduce((slowest, test) =>
+    test.duration > slowest.duration ? test : slowest,
   );
 
-  results.performance.summary.fastestQuery = successfulTests.reduce((fastest, test) => 
-    test.duration < fastest.duration ? test : fastest
+  results.performance.summary.fastestQuery = successfulTests.reduce((fastest, test) =>
+    test.duration < fastest.duration ? test : fastest,
   );
 }
 
@@ -326,14 +326,14 @@ function displayReport() {
 
   console.log('\n📋 Répartition par classe:');
   Object.entries(results.integrity.cisByClass)
-    .sort(([,a], [,b]) => b - a)
+    .sort(([, a], [, b]) => b - a)
     .forEach(([className, count]) => {
       console.log(`  - ${className}: ${count.toLocaleString()}`);
     });
 
   console.log('\n🔗 Répartition par type de relation:');
   Object.entries(results.integrity.relationsByType)
-    .sort(([,a], [,b]) => b - a)
+    .sort(([, a], [, b]) => b - a)
     .forEach(([relType, count]) => {
       console.log(`  - ${relType}: ${count.toLocaleString()}`);
     });
@@ -342,17 +342,21 @@ function displayReport() {
   console.log('\n⚡ PERFORMANCE:');
   const successfulTests = results.performance.tests.filter(t => t.success);
   const failedTests = results.performance.tests.filter(t => !t.success);
-  
+
   console.log(`✅ Tests réussis: ${successfulTests.length}`);
   console.log(`❌ Tests échoués: ${failedTests.length}`);
   console.log(`📊 Temps de réponse moyen: ${results.performance.summary.averageResponseTime}ms`);
-  
+
   if (results.performance.summary.fastestQuery) {
-    console.log(`⚡ Requête la plus rapide: ${results.performance.summary.fastestQuery.name} (${results.performance.summary.fastestQuery.duration}ms)`);
+    console.log(
+      `⚡ Requête la plus rapide: ${results.performance.summary.fastestQuery.name} (${results.performance.summary.fastestQuery.duration}ms)`,
+    );
   }
-  
+
   if (results.performance.summary.slowestQuery) {
-    console.log(`🐌 Requête la plus lente: ${results.performance.summary.slowestQuery.name} (${results.performance.summary.slowestQuery.duration}ms)`);
+    console.log(
+      `🐌 Requête la plus lente: ${results.performance.summary.slowestQuery.name} (${results.performance.summary.slowestQuery.duration}ms)`,
+    );
   }
 
   // Tests détaillés
@@ -365,15 +369,15 @@ function displayReport() {
 
   // Recommendations
   console.log('\n💡 RECOMMANDATIONS:');
-  
+
   if (results.performance.summary.averageResponseTime > 1000) {
-    console.log('⚠️ Temps de réponse moyen élevé (>1s) - Considérer l\'optimisation des index');
+    console.log("⚠️ Temps de réponse moyen élevé (>1s) - Considérer l'optimisation des index");
   }
-  
+
   if (results.integrity.orphanedCIs > 10) {
     console.log('⚠️ Nombreux CIs orphelins détectés - Vérifier la logique de création des relations');
   }
-  
+
   const slowTests = successfulTests.filter(t => t.duration > 5000);
   if (slowTests.length > 0) {
     console.log(`⚠️ ${slowTests.length} requêtes très lentes (>5s) détectées`);
@@ -416,7 +420,6 @@ async function main() {
     displayReport();
 
     console.log('\n🎉 VALIDATION TERMINÉE AVEC SUCCÈS!');
-
   } catch (error) {
     console.error('\n❌ ERREUR LORS DE LA VALIDATION:', error.message);
     process.exit(1);

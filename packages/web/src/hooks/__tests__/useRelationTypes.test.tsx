@@ -156,7 +156,9 @@ describe('useRelationTypes hooks', () => {
         wrapper: createWrapper(),
       })
 
-      await expect(result.current.mutateAsync({ name: 'test', is_directional: true })).rejects.toThrow()
+      await expect(
+        result.current.mutateAsync({ name: 'test', is_directional: true })
+      ).rejects.toThrow()
 
       await waitFor(() => {
         expect(message.error).toHaveBeenCalledWith('Nom déjà utilisé')
@@ -229,7 +231,9 @@ describe('useRelationTypes hooks', () => {
       await expect(result.current.mutateAsync('1')).rejects.toThrow()
 
       await waitFor(() => {
-        expect(message.error).toHaveBeenCalledWith('Type de relation utilisé par des relations actives')
+        expect(message.error).toHaveBeenCalledWith(
+          'Type de relation utilisé par des relations actives'
+        )
       })
     })
   })

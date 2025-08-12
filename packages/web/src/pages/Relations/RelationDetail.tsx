@@ -265,7 +265,7 @@ export const RelationDetail = () => {
           },
         ]}
       />
-      
+
       {/* Edit Modal */}
       <EditRelationModal
         visible={editModalVisible}

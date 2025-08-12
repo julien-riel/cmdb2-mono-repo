@@ -54,7 +54,9 @@ class RelationTypeService {
     await api.delete(`/relation-types/${id}`)
   }
 
-  async checkUsage(id: string): Promise<{ count: number; relations: components['schemas']['CIRelation'][] }> {
+  async checkUsage(
+    id: string
+  ): Promise<{ count: number; relations: components['schemas']['CIRelation'][] }> {
     const response = await api.get<RelationUsageResponse>(`/relations?rel_type_id=${id}`)
     return response.data.data || { count: 0, relations: [] }
   }

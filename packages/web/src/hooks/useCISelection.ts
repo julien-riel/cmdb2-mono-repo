@@ -62,10 +62,19 @@ export const useCISelection = () => {
     }
 
     // Create CSV headers
-    const headers = ['ID', 'Name', 'Class', 'Status', 'Environment', 'External Key', 'Created At', 'Updated At']
-    
+    const headers = [
+      'ID',
+      'Name',
+      'Class',
+      'Status',
+      'Environment',
+      'External Key',
+      'Created At',
+      'Updated At',
+    ]
+
     // Convert data to CSV rows
-    const csvRows = data.map(ci => [
+    const csvRows = data.map((ci) => [
       ci.ci_id,
       ci.name,
       ci.class_name || '',
@@ -73,12 +82,12 @@ export const useCISelection = () => {
       ci.environment || '',
       ci.external_key || '',
       new Date(ci.created_at).toISOString(),
-      new Date(ci.updated_at).toISOString()
+      new Date(ci.updated_at).toISOString(),
     ])
 
     // Combine headers and rows
     const csvContent = [headers, ...csvRows]
-      .map(row => row.map(field => `"${String(field).replace(/"/g, '""')}"`).join(','))
+      .map((row) => row.map((field) => `"${String(field).replace(/"/g, '""')}"`).join(','))
       .join('\n')
 
     // Create and download file
@@ -104,14 +113,14 @@ export const useCISelection = () => {
       metadata: {
         exportedAt: new Date().toISOString(),
         totalRecords: data.length,
-        exportedBy: 'CMDB Web Interface'
+        exportedBy: 'CMDB Web Interface',
       },
-      data: data.map(ci => ({
+      data: data.map((ci) => ({
         id: ci.ci_id,
         name: ci.name,
         class: {
           id: ci.class_id,
-          name: ci.class_name
+          name: ci.class_name,
         },
         status: ci.status,
         environment: ci.environment,
@@ -120,13 +129,15 @@ export const useCISelection = () => {
         attributes: ci.attributes,
         timestamps: {
           createdAt: ci.created_at,
-          updatedAt: ci.updated_at
-        }
-      }))
+          updatedAt: ci.updated_at,
+        },
+      })),
     }
 
     // Create and download file
-    const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json;charset=utf-8;' })
+    const blob = new Blob([JSON.stringify(exportData, null, 2)], {
+      type: 'application/json;charset=utf-8;',
+    })
     const link = document.createElement('a')
     link.href = URL.createObjectURL(blob)
     link.download = `ci_export_${new Date().toISOString().split('T')[0]}.json`

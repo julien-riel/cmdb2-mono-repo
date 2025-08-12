@@ -46,10 +46,7 @@ export const RelationTypeCreate: React.FC = () => {
       <Title level={2}>Créer un type de relation</Title>
 
       <Card>
-        <RelationTypeForm
-          onSubmit={handleSubmit}
-          loading={createMutation.isPending}
-        />
+        <RelationTypeForm onSubmit={handleSubmit} loading={createMutation.isPending} />
       </Card>
     </div>
   )

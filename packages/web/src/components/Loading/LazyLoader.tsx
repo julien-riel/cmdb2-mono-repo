@@ -15,34 +15,30 @@ interface LazyLoaderProps {
 
 /**
  * Wrapper component for lazy-loaded components with loading fallback
- * 
+ *
  * This component provides a consistent loading experience for lazy-loaded
  * routes and components, displaying a spinner while the component is loading.
- * 
+ *
  * @param props - Component properties
  * @returns JSX element with Suspense wrapper
- * 
+ *
  * @example
  * ```tsx
- * <LazyLoader 
+ * <LazyLoader
  *   Component={LazyDashboard}
  *   componentProps={{ userId: 123 }}
  *   fallback={<CustomSpinner />}
  * />
  * ```
  */
-export const LazyLoader = ({ 
-  Component, 
-  componentProps = {}, 
-  fallback 
-}: LazyLoaderProps) => {
+export const LazyLoader = ({ Component, componentProps = {}, fallback }: LazyLoaderProps) => {
   const defaultFallback = (
-    <div 
-      style={{ 
-        display: 'flex', 
-        justifyContent: 'center', 
-        alignItems: 'center', 
-        height: '200px' 
+    <div
+      style={{
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        height: '200px',
       }}
     >
       <Spin size="large" />

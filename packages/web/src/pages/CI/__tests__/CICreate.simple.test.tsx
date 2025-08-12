@@ -44,7 +44,7 @@ describe('CICreate - Tests simples', () => {
 
   it('affiche les éléments de base du composant', () => {
     renderComponent()
-    
+
     expect(screen.getByText('Créer un nouveau CI')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /retour/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /créer le ci/i })).toBeInTheDocument()
@@ -52,25 +52,25 @@ describe('CICreate - Tests simples', () => {
 
   it('navigue vers la page précédente quand on clique sur Retour', () => {
     renderComponent()
-    
+
     const backButton = screen.getByRole('button', { name: /retour/i })
     fireEvent.click(backButton)
-    
+
     expect(mockNavigate).toHaveBeenCalledWith('/ci')
   })
 
   it('navigue vers la page précédente quand on clique sur Annuler', () => {
     renderComponent()
-    
+
     const cancelButton = screen.getByRole('button', { name: /annuler/i })
     fireEvent.click(cancelButton)
-    
+
     expect(mockNavigate).toHaveBeenCalledWith('/ci')
   })
 
   it('affiche les champs de formulaire requis', () => {
     renderComponent()
-    
+
     expect(screen.getByText('Sélectionner une classe')).toBeInTheDocument()
     expect(screen.getByPlaceholderText('Nom du CI')).toBeInTheDocument()
   })

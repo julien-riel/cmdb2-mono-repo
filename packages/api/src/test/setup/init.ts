@@ -52,7 +52,7 @@ export const setupTestSuite = async (suiteName: string): Promise<string> => {
 
   // Mettre à jour le nom de la BD pour cette suite
   process.env.DB_NAME = suiteDbName;
-  
+
   // Désactiver le rate limiting pour les tests
   process.env.SKIP_RATE_LIMIT = 'true';
   process.env.NODE_ENV = 'test';

@@ -19,7 +19,10 @@ export const createAuthRateLimit = (config: AuthConfig) => {
     // Fonction de skip (bypasser pour certaines conditions)
     skip: (req: Request): boolean => {
       // Bypasser en développement ou en mode test si configuré
-      if ((process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test') && process.env.SKIP_RATE_LIMIT === 'true') {
+      if (
+        (process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test') &&
+        process.env.SKIP_RATE_LIMIT === 'true'
+      ) {
         return true;
       }
 
@@ -103,7 +106,7 @@ export const createGlobalRateLimit = () => {
       if (process.env.NODE_ENV === 'test' && process.env.SKIP_RATE_LIMIT === 'true') {
         return true;
       }
-      
+
       // Bypasser pour les endpoints de santé
       return req.path === '/api/health' || req.path === '/api/';
     },

@@ -10,8 +10,8 @@ vi.mock('@/config/auth.config', () => ({
     keycloak: {
       url: 'http://localhost:8080',
       realm: 'test',
-      clientId: 'test-client'
-    }
+      clientId: 'test-client',
+    },
   },
   isKeycloakAuth: vi.fn(() => false),
   isMockAuth: vi.fn(() => true),
@@ -28,7 +28,7 @@ const mockTokenService: TokenService = {
 
 // Mock the service container
 vi.mock('../ServiceContainer', () => ({
-  getTokenService: vi.fn()
+  getTokenService: vi.fn(),
 }))
 
 // Mock user service methods if needed
@@ -71,14 +71,14 @@ describe('AuthService', () => {
   describe('login', () => {
     const credentials = {
       email: 'test@example.com',
-      password: 'password123'
+      password: 'password123',
     }
 
     it('should throw error when authentication is disabled', async () => {
       vi.mocked(isAuthEnabled).mockReturnValue(false)
 
       await expect(authService.login(credentials)).rejects.toThrow('Authentication is disabled')
-      
+
       expect(isAuthEnabled).toHaveBeenCalled()
     })
 
@@ -92,7 +92,7 @@ describe('AuthService', () => {
       const mockTokens = {
         access_token: 'mock-access-token',
         refresh_token: 'mock-refresh-token',
-        expires_in: 3600
+        expires_in: 3600,
       }
       mockLoginSpy.mockResolvedValue(mockTokens)
 
@@ -114,7 +114,7 @@ describe('AuthService', () => {
       const mockTokens = {
         access_token: 'keycloak-access-token',
         refresh_token: 'keycloak-refresh-token',
-        expires_in: 3600
+        expires_in: 3600,
       }
       keycloakLoginSpy.mockResolvedValue(mockTokens)
 
@@ -187,7 +187,7 @@ describe('AuthService', () => {
       const newTokens = {
         access_token: 'new-access-token',
         refresh_token: 'new-refresh-token',
-        expires_in: 3600
+        expires_in: 3600,
       }
       refreshSpy.mockResolvedValue(newTokens)
 
@@ -241,7 +241,7 @@ describe('AuthService', () => {
       // Test that we can inject different token services
       const customTokenService = { ...mockTokenService }
       const customAuthService = new AuthService(customTokenService)
-      
+
       expect(customAuthService).toBeInstanceOf(AuthService)
     })
 
@@ -249,16 +249,16 @@ describe('AuthService', () => {
       // Test basic auth flow
       vi.mocked(isAuthEnabled).mockReturnValue(true)
       vi.mocked(isMockAuth).mockReturnValue(true)
-      
+
       const mockLoginSpy = vi.spyOn(authService as any, 'mockLogin')
       mockLoginSpy.mockResolvedValue({
         access_token: 'test-token',
-        refresh_token: 'test-refresh'
+        refresh_token: 'test-refresh',
       })
 
       const credentials = { email: 'test@example.com', password: 'password' }
       const tokens = await authService.login(credentials)
-      
+
       expect(tokens.access_token).toBe('test-token')
       expect(mockLoginSpy).toHaveBeenCalledWith(credentials)
     })
@@ -272,10 +272,12 @@ describe('AuthService', () => {
       const mockLoginSpy = vi.spyOn(authService as any, 'mockLogin')
       mockLoginSpy.mockRejectedValue(new Error('Network error'))
 
-      await expect(authService.login({
-        email: 'test@example.com',
-        password: 'password'
-      })).rejects.toThrow('Network error')
+      await expect(
+        authService.login({
+          email: 'test@example.com',
+          password: 'password',
+        })
+      ).rejects.toThrow('Network error')
     })
 
     it('should handle invalid credentials', async () => {
@@ -285,10 +287,12 @@ describe('AuthService', () => {
       const mockLoginSpy = vi.spyOn(authService as any, 'mockLogin')
       mockLoginSpy.mockRejectedValue(new Error('Invalid credentials'))
 
-      await expect(authService.login({
-        email: 'invalid@example.com',
-        password: 'wrongpassword'
-      })).rejects.toThrow('Invalid credentials')
+      await expect(
+        authService.login({
+          email: 'invalid@example.com',
+          password: 'wrongpassword',
+        })
+      ).rejects.toThrow('Invalid credentials')
     })
   })
 })

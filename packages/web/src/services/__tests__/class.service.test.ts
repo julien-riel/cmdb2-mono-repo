@@ -222,7 +222,9 @@ describe('classService', () => {
       const error = new Error('Cannot delete class with dependencies')
       mockApi.delete.mockRejectedValueOnce(error)
 
-      await expect(classService.deleteClass('1')).rejects.toThrow('Cannot delete class with dependencies')
+      await expect(classService.deleteClass('1')).rejects.toThrow(
+        'Cannot delete class with dependencies'
+      )
     })
   })
 
@@ -313,14 +315,16 @@ describe('classService', () => {
 
     it('should handle attribute creation error', async () => {
       const attributeData = {
-        name: '',  // Invalid empty name
+        name: '', // Invalid empty name
         data_type: 'string' as const,
       }
 
       const error = new Error('Invalid attribute data')
       mockApi.post.mockRejectedValueOnce(error)
 
-      await expect(classService.createAttribute('1', attributeData)).rejects.toThrow('Invalid attribute data')
+      await expect(classService.createAttribute('1', attributeData)).rejects.toThrow(
+        'Invalid attribute data'
+      )
     })
   })
 
@@ -369,7 +373,9 @@ describe('classService', () => {
       const error = new Error('Cannot delete required attribute')
       mockApi.delete.mockRejectedValueOnce(error)
 
-      await expect(classService.deleteAttribute('1')).rejects.toThrow('Cannot delete required attribute')
+      await expect(classService.deleteAttribute('1')).rejects.toThrow(
+        'Cannot delete required attribute'
+      )
     })
   })
 })

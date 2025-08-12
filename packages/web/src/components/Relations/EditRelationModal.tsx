@@ -171,9 +171,7 @@ export const EditRelationModal = ({
         className="mt-4"
       >
         {/* Validation error banner */}
-        {submitError && (
-          <Alert message={submitError} type="error" showIcon className="mb-4" />
-        )}
+        {submitError && <Alert message={submitError} type="error" showIcon className="mb-4" />}
 
         {/* Informations en lecture seule */}
         <Alert
@@ -269,7 +267,7 @@ export const EditRelationModal = ({
 
         {/* Dates de validité */}
         <div className="grid grid-cols-2 gap-4">
-          <Form.Item name="valid_from" label="Valide depuis" rules={[{ validator: validateFrom }]}> 
+          <Form.Item name="valid_from" label="Valide depuis" rules={[{ validator: validateFrom }]}>
             <DatePicker
               className="w-full"
               showTime
@@ -280,7 +278,7 @@ export const EditRelationModal = ({
             />
           </Form.Item>
 
-          <Form.Item name="valid_to" label="Valide jusqu'à" rules={[{ validator: validateTo }]}> 
+          <Form.Item name="valid_to" label="Valide jusqu'à" rules={[{ validator: validateTo }]}>
             <DatePicker
               className="w-full"
               showTime

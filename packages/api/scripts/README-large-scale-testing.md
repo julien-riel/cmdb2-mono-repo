@@ -9,6 +9,7 @@ Ce dossier contient les scripts pour générer et valider des données à grande
 Génère une infrastructure complète simulant une PME "TechCorp Solutions" de 500 employés.
 
 **Architecture simulée :**
+
 - 6 sites géographiques (siège + 5 succursales)
 - ~150 serveurs physiques (ESXi/Hyper-V/bare-metal)
 - ~800 machines virtuelles
@@ -20,6 +21,7 @@ Génère une infrastructure complète simulant une PME "TechCorp Solutions" de 5
 - **Plus de 15 000 relations** inter-CI
 
 **Utilisation :**
+
 ```bash
 # Recommandé - Paramètres optimisés pour éviter les timeouts BD
 npm run data:populate:large
@@ -35,6 +37,7 @@ SKIP_JWT=true BATCH_SIZE=5 BATCH_DELAY=2000 node scripts/populate-large-scale-da
 ```
 
 **Fonctionnalités :**
+
 - ✅ **Traitement séquentiel** pour éviter la surcharge BD
 - ✅ **Gestion des doublons** avec noms uniques horodatés
 - ✅ **Chargement des CIs existants** pour éviter les conflits
@@ -49,12 +52,14 @@ SKIP_JWT=true BATCH_SIZE=5 BATCH_DELAY=2000 node scripts/populate-large-scale-da
 Valide l'intégrité des données générées et effectue des tests de performance complets.
 
 **Tests d'intégrité :**
+
 - Comptage total des CIs et relations
 - Répartition par classe et type de relation
 - Détection des CIs orphelins
 - Validation de la cohérence des données
 
 **Tests de performance :**
+
 - Recherches basiques et avancées
 - Relations directes et transitives
 - Requêtes avec pagination
@@ -62,6 +67,7 @@ Valide l'intégrité des données générées et effectue des tests de performan
 - Historisation des changements
 
 **Utilisation :**
+
 ```bash
 # Validation complète
 SKIP_JWT=true node scripts/validate-large-scale-data.js
@@ -71,6 +77,7 @@ JWT_TOKEN="your-jwt-token" node scripts/validate-large-scale-data.js
 ```
 
 **Fonctionnalités :**
+
 - ✅ 12+ tests de performance automatisés
 - ✅ Mesure précise des temps de réponse
 - ✅ Détection des requêtes lentes (>5s)
@@ -111,6 +118,7 @@ npm run data:validate:large        # Valide et teste performances
 ```
 
 **Temps estimé :**
+
 - Test rapide : 1-2 minutes
 - Mode sécurisé : 15-30 minutes
 - Mode standard : 10-20 minutes
@@ -159,6 +167,7 @@ npm run dev:no-rate-limit
 ```
 
 **Pourquoi ?**
+
 - Les tests génèrent beaucoup de requêtes rapidement
 - Le rate-limiting normal (1000 req/15min) bloque les tests de charge
 - `SKIP_RATE_LIMIT=true` désactive complètement la limitation
@@ -171,25 +180,27 @@ npm run dev:no-rate-limit
 ```javascript
 // Configuration des quantités
 const CONFIG = {
-  sites: 6,              // Nombre de sites
-  serversPerSite: 25,    // Serveurs par site
-  vmsPerServer: 5.3,     // Ratio VMs/serveur
-  servicesPerVm: 6.25,   // Ratio services/VM
+  sites: 6, // Nombre de sites
+  serversPerSite: 25, // Serveurs par site
+  vmsPerServer: 5.3, // Ratio VMs/serveur
+  servicesPerVm: 6.25, // Ratio services/VM
   // ...
 };
 
 // Taille des lots (performance)
-const BATCH_SIZE = 50;   // Éléments traités en parallèle
+const BATCH_SIZE = 50; // Éléments traités en parallèle
 ```
 
 ## Métriques de Performance Attendues
 
 ### Système de Référence
+
 - **Matériel :** CPU moderne, 16GB RAM, SSD
 - **Base de données :** PostgreSQL 15+ local
 - **API :** Node.js avec optimisations de production
 
 ### Performances Cibles
+
 - **Création CI :** < 100ms par élément
 - **Création relation :** < 50ms par élément
 - **Recherche basique :** < 500ms pour 100 CIs
@@ -197,6 +208,7 @@ const BATCH_SIZE = 50;   // Éléments traités en parallèle
 - **Relations transitives (depth=4) :** < 10s
 
 ### Seuils d'Alerte
+
 - ⚠️ Temps de réponse moyen > 1s
 - ⚠️ Requête individuelle > 5s
 - ⚠️ Plus de 10% de CIs orphelins
@@ -204,20 +216,25 @@ const BATCH_SIZE = 50;   // Éléments traités en parallèle
 ## Cas d'Utilisation
 
 ### 1. Tests de Charge
+
 Utilisez ces scripts pour valider que votre CMDB peut gérer une charge réaliste d'une PME.
 
 ### 2. Benchmarking
+
 Comparez les performances avant/après modifications du code ou de la base de données.
 
 ### 3. Validation de Déploiement
+
 Vérifiez qu'un nouveau déploiement fonctionne correctement avec des données volumineuses.
 
 ### 4. Tests de Régression
+
 Automatisez ces scripts dans votre CI/CD pour détecter les régressions de performance.
 
 ## Structure des Données Générées
 
 ### Hiérarchie Réaliste
+
 ```
 TechCorp Solutions (Organisation)
 ├── Sites (6)
@@ -231,6 +248,7 @@ TechCorp Solutions (Organisation)
 ```
 
 ### Relations Principales
+
 - **HostedOn :** Infrastructure → Sites
 - **RunsOn_VM :** VMs → Serveurs physiques
 - **RunsOn :** Services → VMs/Serveurs
@@ -244,18 +262,21 @@ TechCorp Solutions (Organisation)
 ### Erreurs Courantes
 
 **1. Timeout API**
+
 ```bash
 # Augmenter le timeout
 export API_TIMEOUT=60000
 ```
 
 **2. Mémoire insuffisante**
+
 ```bash
 # Réduire la taille des lots
 # Dans le script: BATCH_SIZE = 25
 ```
 
 **3. Base de données surchargée**
+
 ```bash
 # Vérifier les connexions
 docker exec cmdb-postgres psql -U postgres -c "SELECT * FROM pg_stat_activity;"
@@ -274,6 +295,7 @@ docker logs cmdb-postgres -f
 ## Intégration CI/CD
 
 ### GitHub Actions Example
+
 ```yaml
 name: Performance Tests
 on: [push, pull_request]

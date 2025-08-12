@@ -115,9 +115,7 @@ export const RelationList = () => {
       )}
 
       {/* Create Relation Modal */}
-      {isCreateOpen && (
-        <CreateRelationModal visible={isCreateOpen} onClose={closeCreate} />
-      )}
+      {isCreateOpen && <CreateRelationModal visible={isCreateOpen} onClose={closeCreate} />}
     </div>
   )
 }

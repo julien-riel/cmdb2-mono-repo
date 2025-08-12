@@ -53,7 +53,9 @@ export const RelationTypeForm: React.FC<RelationTypeFormProps> = ({
       return Promise.reject('Le nom est requis')
     }
     if (!/^[a-zA-Z][a-zA-Z0-9_]*$/.test(value)) {
-      return Promise.reject('Le nom doit commencer par une lettre et ne contenir que des lettres, chiffres et underscores')
+      return Promise.reject(
+        'Le nom doit commencer par une lettre et ne contenir que des lettres, chiffres et underscores'
+      )
     }
     return Promise.resolve()
   }
@@ -74,10 +76,7 @@ export const RelationTypeForm: React.FC<RelationTypeFormProps> = ({
         rules={[{ validator: validateName }]}
         extra="Doit commencer par une lettre et ne contenir que des lettres, chiffres et underscores"
       >
-        <Input
-          placeholder="Ex: depends_on, hosted_on, connected_to"
-          disabled={!!initialValues}
-        />
+        <Input placeholder="Ex: depends_on, hosted_on, connected_to" disabled={!!initialValues} />
       </Form.Item>
 
       <Form.Item

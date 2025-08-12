@@ -36,7 +36,7 @@ describe('Login', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
-    
+
     // Mock du store par défaut
     vi.mocked(useAuthStore).mockReturnValue({
       login: mockLogin,
@@ -65,7 +65,7 @@ describe('Login', () => {
       expect(screen.getByRole('button', { name: /se connecter/i })).toBeInTheDocument()
     })
 
-    it('affiche le message d\'info en mode mock', () => {
+    it("affiche le message d'info en mode mock", () => {
       Object.assign(authConfig, {
         mode: 'mock',
         mock: { email: 'test@example.com' },
@@ -167,7 +167,7 @@ describe('Login', () => {
       })
     })
 
-    it('affiche une erreur locale en cas d\'échec', async () => {
+    it("affiche une erreur locale en cas d'échec", async () => {
       const error = new Error('Login failed')
       mockLogin.mockRejectedValueOnce(error)
       renderLogin()
@@ -187,7 +187,7 @@ describe('Login', () => {
   })
 
   describe('Gestion des erreurs', () => {
-    it('affiche l\'erreur du store', () => {
+    it("affiche l'erreur du store", () => {
       vi.mocked(useAuthStore).mockReturnValue({
         login: mockLogin,
         isLoading: false,
@@ -201,7 +201,7 @@ describe('Login', () => {
       expect(screen.getByText('Server error')).toBeInTheDocument()
     })
 
-    it('permet de fermer l\'alerte d\'erreur', () => {
+    it("permet de fermer l'alerte d'erreur", () => {
       vi.mocked(useAuthStore).mockReturnValue({
         login: mockLogin,
         isLoading: false,
@@ -253,7 +253,7 @@ describe('Login', () => {
     })
   })
 
-  describe('Modes d\'authentification', () => {
+  describe("Modes d'authentification", () => {
     it('affiche le message Keycloak en mode keycloak', () => {
       Object.assign(authConfig, {
         mode: 'keycloak',

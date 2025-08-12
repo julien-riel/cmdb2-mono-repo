@@ -200,7 +200,9 @@ describe('RelationCreate', () => {
       renderRelationCreate()
 
       expect(screen.getByText('Créer une nouvelle relation')).toBeInTheDocument()
-      expect(screen.getByText('Définissez une relation entre deux éléments de configuration')).toBeInTheDocument()
+      expect(
+        screen.getByText('Définissez une relation entre deux éléments de configuration')
+      ).toBeInTheDocument()
       expect(screen.getByLabelText(/ci source/i)).toBeInTheDocument()
       expect(screen.getByLabelText(/ci cible/i)).toBeInTheDocument()
       expect(screen.getByLabelText(/type de relation/i)).toBeInTheDocument()
@@ -230,7 +232,8 @@ describe('RelationCreate', () => {
 
       const sourceSelect = screen.getByLabelText(/ci source/i)
       fireEvent.mouseDown(sourceSelect)
-      const sourceInput = sourceSelect.querySelector('input') || screen.getByRole('combobox', { name: /ci source/i })
+      const sourceInput =
+        sourceSelect.querySelector('input') || screen.getByRole('combobox', { name: /ci source/i })
       fireEvent.change(sourceInput, { target: { value: 'web' } })
 
       await waitFor(() => {
@@ -246,9 +249,10 @@ describe('RelationCreate', () => {
 
       const sourceSelect = screen.getByLabelText(/ci source/i)
       fireEvent.mouseDown(sourceSelect)
-      
+
       // Simuler la saisie de recherche
-      const input = sourceSelect.querySelector('input') || screen.getByRole('combobox', { name: /ci source/i })
+      const input =
+        sourceSelect.querySelector('input') || screen.getByRole('combobox', { name: /ci source/i })
       fireEvent.change(input, { target: { value: 'web' } })
 
       await waitFor(() => {
@@ -328,9 +332,10 @@ describe('RelationCreate', () => {
       // Sélectionner le CI source
       const sourceSelect = screen.getByLabelText(/ci source/i)
       fireEvent.mouseDown(sourceSelect)
-      const sourceInput = sourceSelect.querySelector('input') || screen.getByRole('combobox', { name: /ci source/i })
+      const sourceInput =
+        sourceSelect.querySelector('input') || screen.getByRole('combobox', { name: /ci source/i })
       fireEvent.change(sourceInput, { target: { value: 'web' } })
-      
+
       await waitFor(() => {
         fireEvent.click(screen.getByText('Web Server 1'))
       })
@@ -338,9 +343,10 @@ describe('RelationCreate', () => {
       // Sélectionner le CI cible
       const targetSelect = screen.getByLabelText(/ci cible/i)
       fireEvent.mouseDown(targetSelect)
-      const targetInput = targetSelect.querySelector('input') || screen.getByRole('combobox', { name: /ci cible/i })
+      const targetInput =
+        targetSelect.querySelector('input') || screen.getByRole('combobox', { name: /ci cible/i })
       fireEvent.change(targetInput, { target: { value: 'load' } })
-      
+
       await waitFor(() => {
         fireEvent.click(screen.getByText('Load Balancer'))
       })
@@ -429,11 +435,11 @@ describe('RelationCreate', () => {
       })
     })
 
-    it('gère les erreurs de l\'API', async () => {
+    it("gère les erreurs de l'API", async () => {
       const error = {
         response: {
-          data: { detail: 'Relation already exists' }
-        }
+          data: { detail: 'Relation already exists' },
+        },
       }
       mockCreateRelation.mockRejectedValueOnce(error)
       renderRelationCreate()
@@ -478,7 +484,7 @@ describe('RelationCreate', () => {
   })
 
   describe('Informations supplémentaires', () => {
-    it('affiche le message d\'information', () => {
+    it("affiche le message d'information", () => {
       renderRelationCreate()
 
       expect(screen.getByText('Conseil')).toBeInTheDocument()

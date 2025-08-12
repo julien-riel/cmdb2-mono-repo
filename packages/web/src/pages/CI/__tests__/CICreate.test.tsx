@@ -13,7 +13,7 @@ vi.mock('@/components/Forms', () => ({
   FormBuilder: ({ onValuesChange }: { onValuesChange: (values: any) => void }) => {
     return (
       <div data-testid="form-builder">
-        <button 
+        <button
           onClick={() => onValuesChange({ attr1: 'value1' })}
           data-testid="form-builder-trigger"
         >
@@ -222,7 +222,7 @@ describe('CICreate', () => {
 
       const classSelect = screen.getByRole('combobox', { name: /classe/i })
       fireEvent.mouseDown(classSelect)
-      
+
       const serverOption = screen.getByText('Server')
       fireEvent.click(serverOption)
 
@@ -244,7 +244,7 @@ describe('CICreate', () => {
 
       const classSelect = screen.getByRole('combobox', { name: /classe/i })
       fireEvent.mouseDown(classSelect)
-      
+
       const serverOption = screen.getByText('Server')
       fireEvent.click(serverOption)
 

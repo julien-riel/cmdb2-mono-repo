@@ -48,7 +48,6 @@ const RelationTypeEdit = lazy(() =>
 // Lazy load des autres pages
 const Audit = lazy(() => import('@/pages/Audit').then((m) => ({ default: m.Audit })))
 
-
 // Composant de chargement
 const PageLoader = () => (
   <div
@@ -78,281 +77,281 @@ function App() {
   return (
     <ErrorBoundary>
       <Router>
-            <Routes>
-              {/* Route de login */}
-              {isAuthEnabled() && <Route path="/login" element={<Login />} />}
+        <Routes>
+          {/* Route de login */}
+          {isAuthEnabled() && <Route path="/login" element={<Login />} />}
 
-              {/* Route d'erreur d'autorisation */}
-              <Route path="/unauthorized" element={<Unauthorized />} />
+          {/* Route d'erreur d'autorisation */}
+          <Route path="/unauthorized" element={<Unauthorized />} />
 
-              {/* Routes protégées */}
-              <Route
-                path="/dashboard"
-                element={
-                  <ProtectedRoute>
-                    <AppLayout>
-                      <Dashboard />
-                    </AppLayout>
-                  </ProtectedRoute>
-                }
-              />
+          {/* Routes protégées */}
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <AppLayout>
+                  <Dashboard />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
 
-              {/* Routes CI avec lazy loading */}
-              <Route
-                path="/ci"
-                element={
-                  <ProtectedRoute requiredPermissions={['ci:read']}>
-                    <AppLayout>
-                      <LazyPageWrapper>
-                        <CIList />
-                      </LazyPageWrapper>
-                    </AppLayout>
-                  </ProtectedRoute>
-                }
-              />
+          {/* Routes CI avec lazy loading */}
+          <Route
+            path="/ci"
+            element={
+              <ProtectedRoute requiredPermissions={['ci:read']}>
+                <AppLayout>
+                  <LazyPageWrapper>
+                    <CIList />
+                  </LazyPageWrapper>
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
 
-              <Route
-                path="/ci/:id"
-                element={
-                  <ProtectedRoute requiredPermissions={['ci:read']}>
-                    <AppLayout>
-                      <LazyPageWrapper>
-                        <CIDetail />
-                      </LazyPageWrapper>
-                    </AppLayout>
-                  </ProtectedRoute>
-                }
-              />
+          <Route
+            path="/ci/:id"
+            element={
+              <ProtectedRoute requiredPermissions={['ci:read']}>
+                <AppLayout>
+                  <LazyPageWrapper>
+                    <CIDetail />
+                  </LazyPageWrapper>
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
 
-              <Route
-                path="/ci/create"
-                element={
-                  <ProtectedRoute requiredPermissions={['ci:create']}>
-                    <AppLayout>
-                      <LazyPageWrapper>
-                        <CICreate />
-                      </LazyPageWrapper>
-                    </AppLayout>
-                  </ProtectedRoute>
-                }
-              />
+          <Route
+            path="/ci/create"
+            element={
+              <ProtectedRoute requiredPermissions={['ci:create']}>
+                <AppLayout>
+                  <LazyPageWrapper>
+                    <CICreate />
+                  </LazyPageWrapper>
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
 
-              <Route
-                path="/ci/:id/edit"
-                element={
-                  <ProtectedRoute requiredPermissions={['ci:update']}>
-                    <AppLayout>
-                      <LazyPageWrapper>
-                        <CIEdit />
-                      </LazyPageWrapper>
-                    </AppLayout>
-                  </ProtectedRoute>
-                }
-              />
+          <Route
+            path="/ci/:id/edit"
+            element={
+              <ProtectedRoute requiredPermissions={['ci:update']}>
+                <AppLayout>
+                  <LazyPageWrapper>
+                    <CIEdit />
+                  </LazyPageWrapper>
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
 
-              {/* Routes Classes avec lazy loading */}
-              <Route
-                path="/classes"
-                element={
-                  <ProtectedRoute requiredPermissions={['ci:read']}>
-                    <AppLayout>
-                      <LazyPageWrapper>
-                        <ClassList />
-                      </LazyPageWrapper>
-                    </AppLayout>
-                  </ProtectedRoute>
-                }
-              />
+          {/* Routes Classes avec lazy loading */}
+          <Route
+            path="/classes"
+            element={
+              <ProtectedRoute requiredPermissions={['ci:read']}>
+                <AppLayout>
+                  <LazyPageWrapper>
+                    <ClassList />
+                  </LazyPageWrapper>
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
 
-              <Route
-                path="/classes/hierarchy"
-                element={
-                  <ProtectedRoute requiredPermissions={['ci:read']}>
-                    <AppLayout>
-                      <LazyPageWrapper>
-                        <ClassHierarchy />
-                      </LazyPageWrapper>
-                    </AppLayout>
-                  </ProtectedRoute>
-                }
-              />
+          <Route
+            path="/classes/hierarchy"
+            element={
+              <ProtectedRoute requiredPermissions={['ci:read']}>
+                <AppLayout>
+                  <LazyPageWrapper>
+                    <ClassHierarchy />
+                  </LazyPageWrapper>
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
 
-              <Route
-                path="/classes/designer"
-                element={
-                  <ProtectedRoute requiredPermissions={['ci:read']}>
-                    <AppLayout>
-                      <LazyPageWrapper>
-                        <ClassSchemaDesigner />
-                      </LazyPageWrapper>
-                    </AppLayout>
-                  </ProtectedRoute>
-                }
-              />
+          <Route
+            path="/classes/designer"
+            element={
+              <ProtectedRoute requiredPermissions={['ci:read']}>
+                <AppLayout>
+                  <LazyPageWrapper>
+                    <ClassSchemaDesigner />
+                  </LazyPageWrapper>
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
 
-              <Route
-                path="/classes/create"
-                element={
-                  <ProtectedRoute requiredPermissions={['ci:admin']}>
-                    <AppLayout>
-                      <LazyPageWrapper>
-                        <ClassForm />
-                      </LazyPageWrapper>
-                    </AppLayout>
-                  </ProtectedRoute>
-                }
-              />
+          <Route
+            path="/classes/create"
+            element={
+              <ProtectedRoute requiredPermissions={['ci:admin']}>
+                <AppLayout>
+                  <LazyPageWrapper>
+                    <ClassForm />
+                  </LazyPageWrapper>
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
 
-              <Route
-                path="/classes/:id"
-                element={
-                  <ProtectedRoute requiredPermissions={['ci:read']}>
-                    <AppLayout>
-                      <LazyPageWrapper>
-                        <ClassDetail />
-                      </LazyPageWrapper>
-                    </AppLayout>
-                  </ProtectedRoute>
-                }
-              />
+          <Route
+            path="/classes/:id"
+            element={
+              <ProtectedRoute requiredPermissions={['ci:read']}>
+                <AppLayout>
+                  <LazyPageWrapper>
+                    <ClassDetail />
+                  </LazyPageWrapper>
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
 
-              <Route
-                path="/classes/:id/edit"
-                element={
-                  <ProtectedRoute requiredPermissions={['ci:admin']}>
-                    <AppLayout>
-                      <LazyPageWrapper>
-                        <ClassForm />
-                      </LazyPageWrapper>
-                    </AppLayout>
-                  </ProtectedRoute>
-                }
-              />
+          <Route
+            path="/classes/:id/edit"
+            element={
+              <ProtectedRoute requiredPermissions={['ci:admin']}>
+                <AppLayout>
+                  <LazyPageWrapper>
+                    <ClassForm />
+                  </LazyPageWrapper>
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
 
-              {/* Routes Relations avec lazy loading */}
-              <Route
-                path="/relations"
-                element={
-                  <ProtectedRoute requiredPermissions={['relation:read']}>
-                    <AppLayout>
-                      <LazyPageWrapper>
-                        <RelationList />
-                      </LazyPageWrapper>
-                    </AppLayout>
-                  </ProtectedRoute>
-                }
-              />
+          {/* Routes Relations avec lazy loading */}
+          <Route
+            path="/relations"
+            element={
+              <ProtectedRoute requiredPermissions={['relation:read']}>
+                <AppLayout>
+                  <LazyPageWrapper>
+                    <RelationList />
+                  </LazyPageWrapper>
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
 
-              <Route
-                path="/relations/create"
-                element={
-                  <ProtectedRoute requiredPermissions={['relation:create']}>
-                    <AppLayout>
-                      <LazyPageWrapper>
-                        <RelationCreate />
-                      </LazyPageWrapper>
-                    </AppLayout>
-                  </ProtectedRoute>
-                }
-              />
+          <Route
+            path="/relations/create"
+            element={
+              <ProtectedRoute requiredPermissions={['relation:create']}>
+                <AppLayout>
+                  <LazyPageWrapper>
+                    <RelationCreate />
+                  </LazyPageWrapper>
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
 
-              <Route
-                path="/relations/:id"
-                element={
-                  <ProtectedRoute requiredPermissions={['relation:read']}>
-                    <AppLayout>
-                      <LazyPageWrapper>
-                        <RelationDetail />
-                      </LazyPageWrapper>
-                    </AppLayout>
-                  </ProtectedRoute>
-                }
-              />
+          <Route
+            path="/relations/:id"
+            element={
+              <ProtectedRoute requiredPermissions={['relation:read']}>
+                <AppLayout>
+                  <LazyPageWrapper>
+                    <RelationDetail />
+                  </LazyPageWrapper>
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
 
-              {/* Routes Types de Relations avec lazy loading */}
-              <Route
-                path="/relation-types"
-                element={
-                  <ProtectedRoute requiredPermissions={['relation:manage']}>
-                    <AppLayout>
-                      <LazyPageWrapper>
-                        <RelationTypeList />
-                      </LazyPageWrapper>
-                    </AppLayout>
-                  </ProtectedRoute>
-                }
-              />
+          {/* Routes Types de Relations avec lazy loading */}
+          <Route
+            path="/relation-types"
+            element={
+              <ProtectedRoute requiredPermissions={['relation:manage']}>
+                <AppLayout>
+                  <LazyPageWrapper>
+                    <RelationTypeList />
+                  </LazyPageWrapper>
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
 
-              <Route
-                path="/relation-types/create"
-                element={
-                  <ProtectedRoute requiredPermissions={['relation:manage']}>
-                    <AppLayout>
-                      <LazyPageWrapper>
-                        <RelationTypeCreate />
-                      </LazyPageWrapper>
-                    </AppLayout>
-                  </ProtectedRoute>
-                }
-              />
+          <Route
+            path="/relation-types/create"
+            element={
+              <ProtectedRoute requiredPermissions={['relation:manage']}>
+                <AppLayout>
+                  <LazyPageWrapper>
+                    <RelationTypeCreate />
+                  </LazyPageWrapper>
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
 
-              <Route
-                path="/relation-types/:id/edit"
-                element={
-                  <ProtectedRoute requiredPermissions={['relation:manage']}>
-                    <AppLayout>
-                      <LazyPageWrapper>
-                        <RelationTypeEdit />
-                      </LazyPageWrapper>
-                    </AppLayout>
-                  </ProtectedRoute>
-                }
-              />
+          <Route
+            path="/relation-types/:id/edit"
+            element={
+              <ProtectedRoute requiredPermissions={['relation:manage']}>
+                <AppLayout>
+                  <LazyPageWrapper>
+                    <RelationTypeEdit />
+                  </LazyPageWrapper>
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
 
-              {/* Route Audit avec lazy loading */}
-              <Route
-                path="/audit"
-                element={
-                  <ProtectedRoute requiredPermissions={['ci:read']}>
-                    <AppLayout>
-                      <LazyPageWrapper>
-                        <Audit />
-                      </LazyPageWrapper>
-                    </AppLayout>
-                  </ProtectedRoute>
-                }
-              />
+          {/* Route Audit avec lazy loading */}
+          <Route
+            path="/audit"
+            element={
+              <ProtectedRoute requiredPermissions={['ci:read']}>
+                <AppLayout>
+                  <LazyPageWrapper>
+                    <Audit />
+                  </LazyPageWrapper>
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
 
-              <Route
-                path="/admin/audit"
-                element={
-                  <ProtectedRoute requiredPermissions={['admin:read']}>
-                    <AppLayout>
-                      <LazyPageWrapper>
-                        <Audit />
-                      </LazyPageWrapper>
-                    </AppLayout>
-                  </ProtectedRoute>
-                }
-              />
+          <Route
+            path="/admin/audit"
+            element={
+              <ProtectedRoute requiredPermissions={['admin:read']}>
+                <AppLayout>
+                  <LazyPageWrapper>
+                    <Audit />
+                  </LazyPageWrapper>
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
 
-              <Route
-                path="/admin/*"
-                element={
-                  <ProtectedRoute requiredPermissions={['ci:admin']}>
-                    <AppLayout>
-                      <div>Administration - En développement</div>
-                    </AppLayout>
-                  </ProtectedRoute>
-                }
-              />
+          <Route
+            path="/admin/*"
+            element={
+              <ProtectedRoute requiredPermissions={['ci:admin']}>
+                <AppLayout>
+                  <div>Administration - En développement</div>
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
 
-              {/* Route par défaut */}
-              <Route path="/" element={<Navigate to="/dashboard" replace />} />
+          {/* Route par défaut */}
+          <Route path="/" element={<Navigate to="/dashboard" replace />} />
 
-              {/* Route 404 */}
-              <Route path="*" element={<Navigate to="/dashboard" replace />} />
-            </Routes>
+          {/* Route 404 */}
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        </Routes>
       </Router>
     </ErrorBoundary>
   )

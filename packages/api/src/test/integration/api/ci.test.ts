@@ -184,7 +184,7 @@ describe('CI API Integration Tests', () => {
         expect(offsetResponse.body).toHaveProperty('meta');
         expect(offsetResponse.body.meta).toHaveProperty('limit', 5);
         expect(offsetResponse.body.meta).toHaveProperty('page', 1);
-        
+
         // Test avec page paramètre
         const pageResponse = await request(app).get('/api/ci?limit=5&page=2').expect(200);
         expect(pageResponse.body.meta).toHaveProperty('limit', 5);
@@ -198,14 +198,14 @@ describe('CI API Integration Tests', () => {
         }
 
         const response = await request(app).get('/api/ci?limit=10&offset=0').expect(200);
-        
+
         expect(response.body).toHaveProperty('success', true);
         expect(response.body).toHaveProperty('meta');
         expect(response.body.meta).toHaveProperty('total');
         expect(response.body.meta).toHaveProperty('page');
         expect(response.body.meta).toHaveProperty('limit', 10);
         expect(response.body.meta).toHaveProperty('totalPages');
-        
+
         // Vérifier que le calcul de page est correct
         expect(response.body.meta.page).toBe(1); // Page 1 avec offset 0
         expect(response.body.meta.totalPages).toBeGreaterThanOrEqual(1);
@@ -214,7 +214,7 @@ describe('CI API Integration Tests', () => {
       it('should handle page parameter correctly', async () => {
         // Test avec le paramètre page (page 2 avec limit 5)
         const response = await request(app).get('/api/ci?page=2&limit=5').expect(200);
-        
+
         expect(response.body).toHaveProperty('success', true);
         expect(response.body).toHaveProperty('meta');
         expect(response.body.meta).toHaveProperty('page', 2);
@@ -223,7 +223,7 @@ describe('CI API Integration Tests', () => {
 
       it('should use default pagination values when not specified', async () => {
         const response = await request(app).get('/api/ci').expect(200);
-        
+
         expect(response.body).toHaveProperty('success', true);
         expect(response.body).toHaveProperty('meta');
         expect(response.body.meta).toHaveProperty('limit', 20); // Default limit

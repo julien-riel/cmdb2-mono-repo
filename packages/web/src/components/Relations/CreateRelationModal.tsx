@@ -106,14 +106,16 @@ export const CreateRelationModal = ({ visible, onClose }: CreateRelationModalPro
         <Form.Item
           name="dst_ci_id"
           label="CI Destination"
-          dependencies={["src_ci_id"]}
+          dependencies={['src_ci_id']}
           rules={[
             { required: true, message: 'Veuillez sélectionner un CI destination' },
             ({ getFieldValue }) => ({
               validator(_, value) {
                 const src = getFieldValue('src_ci_id')
                 if (value && src && value === src) {
-                  return Promise.reject(new Error('Les CI source et destination doivent être différents'))
+                  return Promise.reject(
+                    new Error('Les CI source et destination doivent être différents')
+                  )
                 }
                 return Promise.resolve()
               },

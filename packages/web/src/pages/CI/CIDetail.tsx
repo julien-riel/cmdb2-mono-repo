@@ -163,10 +163,7 @@ export const CIDetail = () => {
     <div className="space-y-6">
       {/* Breadcrumb */}
       <Breadcrumb
-        items={[
-          { title: <Link to="/ci">Configuration Items</Link> },
-          { title: ci.name },
-        ]}
+        items={[{ title: <Link to="/ci">Configuration Items</Link> }, { title: ci.name }]}
       />
 
       {/* Header */}
@@ -272,7 +269,7 @@ export const CIDetail = () => {
           {
             key: 'attributes',
             label: 'Attributs',
-            children: (
+            children:
               ci.attributes && ci.attributes.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {ci.attributes.map((attr) => (
@@ -288,21 +285,18 @@ export const CIDetail = () => {
                           </Text>
                           {attr.description && (
                             <Tooltip title={attr.description} placement="top">
-                              <InfoCircleOutlined className="text-gray-400 cursor-help" title={attr.description} />
+                              <InfoCircleOutlined
+                                className="text-gray-400 cursor-help"
+                                title={attr.description}
+                              />
                             </Tooltip>
                           )}
                         </div>
                       }
                       extra={
                         <div className="flex space-x-1">
-                          <Tag color="purple">
-                            {attr.data_type}
-                          </Tag>
-                          {attr.is_multi && (
-                            <Tag color="orange">
-                              Multi
-                            </Tag>
-                          )}
+                          <Tag color="purple">{attr.data_type}</Tag>
+                          {attr.is_multi && <Tag color="orange">Multi</Tag>}
                         </div>
                       }
                     >
@@ -316,8 +310,7 @@ export const CIDetail = () => {
                 <Card>
                   <Empty description="Aucun attribut défini" image={Empty.PRESENTED_IMAGE_SIMPLE} />
                 </Card>
-              )
-            ),
+              ),
           },
           {
             key: 'relations',

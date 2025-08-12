@@ -59,7 +59,7 @@ export function Dashboard() {
       {/* Statistics Cards */}
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
         <Col xs={24} sm={12} md={6}>
-          <Card 
+          <Card
             loading={isLoading}
             hoverable
             onClick={() => navigate('/ci')}
@@ -75,7 +75,7 @@ export function Dashboard() {
           </Card>
         </Col>
         <Col xs={24} sm={12} md={6}>
-          <Card 
+          <Card
             loading={isLoading}
             hoverable
             onClick={() => navigate('/classes')}
@@ -90,7 +90,7 @@ export function Dashboard() {
           </Card>
         </Col>
         <Col xs={24} sm={12} md={6}>
-          <Card 
+          <Card
             loading={isLoading}
             hoverable
             onClick={() => navigate('/relations')}
@@ -105,7 +105,7 @@ export function Dashboard() {
           </Card>
         </Col>
         <Col xs={24} sm={12} md={6}>
-          <Card 
+          <Card
             loading={isLoading}
             hoverable
             onClick={() => navigate('/admin/environments')}

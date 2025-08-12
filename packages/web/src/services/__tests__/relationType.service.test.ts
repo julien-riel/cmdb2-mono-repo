@@ -111,7 +111,9 @@ describe('relationTypeService', () => {
         },
       })
 
-      await expect(relationTypeService.getById('invalid')).rejects.toThrow('Type de relation non trouvé')
+      await expect(relationTypeService.getById('invalid')).rejects.toThrow(
+        'Type de relation non trouvé'
+      )
     })
 
     it('should handle API error', async () => {

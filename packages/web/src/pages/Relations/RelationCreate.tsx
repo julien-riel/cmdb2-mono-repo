@@ -69,12 +69,7 @@ export const RelationCreate = () => {
   return (
     <div className="space-y-6">
       {/* Breadcrumb */}
-      <Breadcrumb
-        items={[
-          { title: <Link to="/relations">Relations</Link> },
-          { title: 'Créer' },
-        ]}
-      />
+      <Breadcrumb items={[{ title: <Link to="/relations">Relations</Link> }, { title: 'Créer' }]} />
 
       {/* Header */}
       <div className="flex justify-between items-center">

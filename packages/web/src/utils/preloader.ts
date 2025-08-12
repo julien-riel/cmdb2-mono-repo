@@ -1,6 +1,6 @@
 /**
  * Preloader utility for optimizing component loading performance
- * 
+ *
  * This module provides functions to preload critical components and routes
  * that users are likely to navigate to, improving perceived performance.
  */
@@ -21,7 +21,7 @@ const routeImports = {
 
 /**
  * Preload a specific route component
- * 
+ *
  * @param routeName - Name of the route to preload
  * @returns Promise that resolves when the component is loaded
  */
@@ -36,11 +36,11 @@ export const preloadRoute = async (routeName: keyof typeof routeImports) => {
 
 /**
  * Preload multiple routes in parallel
- * 
+ *
  * @param routeNames - Array of route names to preload
  */
 export const preloadRoutes = async (routeNames: (keyof typeof routeImports)[]) => {
-  const promises = routeNames.map(route => preloadRoute(route))
+  const promises = routeNames.map((route) => preloadRoute(route))
   await Promise.allSettled(promises)
 }
 
@@ -66,7 +66,7 @@ export const preloadCriticalRoutes = () => {
 /**
  * Preload routes based on user navigation patterns
  * This function can be enhanced with analytics to predict user behavior
- * 
+ *
  * @param currentRoute - The current route the user is on
  */
 export const preloadBasedOnContext = (currentRoute: string) => {
@@ -89,13 +89,13 @@ export const preloadBasedOnContext = (currentRoute: string) => {
 /**
  * Preload on hover for navigation links
  * Call this function on mouseenter events for navigation items
- * 
+ *
  * @param routeName - Route to preload on hover
  */
 export const preloadOnHover = (routeName: keyof typeof routeImports) => {
   // Debounce to avoid excessive preloading
   let hoverTimeout: NodeJS.Timeout
-  
+
   return () => {
     clearTimeout(hoverTimeout)
     hoverTimeout = setTimeout(() => {

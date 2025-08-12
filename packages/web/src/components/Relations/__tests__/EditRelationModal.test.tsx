@@ -184,13 +184,15 @@ describe('EditRelationModal', () => {
     const submitButton = screen.getByRole('button', { name: /Enregistrer les modifications/i })
     await user.click(submitButton)
 
-    await waitFor(() => {
-      expect(
-        screen.getByText(/La date de fin doit être après la date de début/i)
-      ).toBeInTheDocument()
-    }, { timeout: 3000 })
+    await waitFor(
+      () => {
+        expect(
+          screen.getByText(/La date de fin doit être après la date de début/i)
+        ).toBeInTheDocument()
+      },
+      { timeout: 3000 }
+    )
   }, 10000)
-
 
   it('devrait gérer les erreurs de mise à jour', async () => {
     const user = userEvent.setup()
@@ -232,7 +234,6 @@ describe('EditRelationModal', () => {
   })
 
   it('devrait afficher un indicateur de chargement pendant la mise à jour', async () => {
-
     vi.mocked(useRelationsHooks.useUpdateRelation).mockReturnValue({
       mutateAsync: mockUpdateRelation,
       isPending: true,

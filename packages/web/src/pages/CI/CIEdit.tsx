@@ -363,7 +363,11 @@ export const CIEdit = () => {
                 label="Attributs JSON"
                 tooltip="Pour les utilisateurs avancés : modification directe au format JSON"
               >
-                <TextArea rows={6} placeholder='{"attribute_name": "value"}' aria-label="Attributs JSON" />
+                <TextArea
+                  rows={6}
+                  placeholder='{"attribute_name": "value"}'
+                  aria-label="Attributs JSON"
+                />
               </Form.Item>
             </Col>
           </Row>

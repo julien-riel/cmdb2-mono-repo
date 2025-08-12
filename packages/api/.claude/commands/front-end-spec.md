@@ -8,8 +8,9 @@ En tant que responsable de produit, tu dois concevoir un document de spécificat
 développement front-end.
 
 Voici les objectifs à atteindre.
- - Les fonctionnalités proposées doivent utiles et faciles à utiliser pour une CMDB
- - Il ne doit pas y avoir de modification à apporter à l'API
+
+- Les fonctionnalités proposées doivent utiles et faciles à utiliser pour une CMDB
+- Il ne doit pas y avoir de modification à apporter à l'API
 
 # Fonctionnalités CMDB
 
@@ -21,7 +22,7 @@ Le fichier open-api.yaml définie l'API et les types. Tu peux t'y fier puisqu'il
 
 # Livrables à produire
 
-En considérant ce qui est mentionné plus haut (et p-e plus si tu le juges nécessaire), tu produiras un document qui sera remis à l'équipe 
+En considérant ce qui est mentionné plus haut (et p-e plus si tu le juges nécessaire), tu produiras un document qui sera remis à l'équipe
 de développement. Il n'est pas nécessaire suggérer des technologies pour l'implémentation, l'équipe de développement va s'en occuper.
 Tu dois indiquer les fonctionnalités à implémenter. Tu dois aussi proposer la structure de l'application (navigation, composant, etc).
 

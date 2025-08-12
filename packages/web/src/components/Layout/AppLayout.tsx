@@ -31,7 +31,7 @@ interface AppLayoutProps {
 
 /**
  * Main application layout component providing navigation and structure
- * 
+ *
  * This component serves as the primary layout wrapper for the entire application,
  * providing:
  * - Collapsible side navigation menu
@@ -39,15 +39,15 @@ interface AppLayoutProps {
  * - Breadcrumb navigation
  * - Responsive design with mobile support
  * - Authentication-aware features
- * 
+ *
  * The layout uses Ant Design's Layout components and integrates with:
  * - Authentication store for user management
  * - Navigation helper for route management
  * - Permission-based menu rendering
- * 
+ *
  * @param props - Component properties
  * @returns JSX element containing the complete application layout
- * 
+ *
  * @example
  * ```tsx
  * <AppLayout>

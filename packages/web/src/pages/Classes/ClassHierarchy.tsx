@@ -51,40 +51,44 @@ interface ClassTreeNode extends TreeDataNode {
 /**
  * Component to display CI count for a specific class
  * Shows the number of CIs that belong to this class
- * 
+ *
  * @param props - Component properties
  * @param props.classId - The class ID to get count for
  * @returns Tag component with CI count or null if no CIs
  */
 const CICountDisplay = ({ classId }: { classId: string }) => {
   const { data: ciCount, isLoading } = useCICountByClass(classId)
-  
+
   if (isLoading) {
     return <Tag>...</Tag>
   }
-  
+
   if (ciCount && ciCount > 0) {
-    return <Tag>{ciCount} CI{ciCount > 1 ? 's' : ''}</Tag>
+    return (
+      <Tag>
+        {ciCount} CI{ciCount > 1 ? 's' : ''}
+      </Tag>
+    )
   }
-  
+
   return null
 }
 
 /**
  * Class Hierarchy component for displaying CI classes in a tree structure
- * 
+ *
  * This component provides a comprehensive view of the CI class hierarchy with:
  * - Tree view showing parent-child relationships
  * - Real-time CI counts for each class
  * - Search and filtering capabilities
  * - CRUD operations (create, edit, delete classes)
  * - Navigation to class detail and schema designer
- * 
+ *
  * The component uses a recursive tree building algorithm to construct the hierarchy
  * from flat class data, properly handling inheritance relationships.
- * 
+ *
  * @returns JSX element containing the class hierarchy interface
- * 
+ *
  * @example
  * ```tsx
  * // Usage in a route
@@ -103,116 +107,119 @@ export const ClassHierarchy: React.FC = () => {
 
   /**
    * Builds a hierarchical tree structure from flat class data
-   * 
+   *
    * This function processes a flat array of CI classes and constructs a tree
    * representation that shows parent-child relationships. It handles:
    * - Root classes (classes without parent)
    * - Nested inheritance hierarchies
    * - Dynamic node titles with class actions
    * - CI count integration
-   * 
+   *
    * @param classes - Array of CI classes to organize into hierarchy
    * @returns Tree node array ready for Ant Design Tree component
    */
-  const buildHierarchy = useCallback((classes: CIClass[]): ClassTreeNode[] => {
-    const classMap = new Map<string, CIClass>()
-    const rootClasses: CIClass[] = []
+  const buildHierarchy = useCallback(
+    (classes: CIClass[]): ClassTreeNode[] => {
+      const classMap = new Map<string, CIClass>()
+      const rootClasses: CIClass[] = []
 
-    classes.forEach((cls) => {
-      classMap.set(cls.class_id, cls)
-    })
+      classes.forEach((cls) => {
+        classMap.set(cls.class_id, cls)
+      })
 
-    classes.forEach((cls) => {
-      if (!cls.parent_class_id) {
-        rootClasses.push(cls)
-      }
-    })
+      classes.forEach((cls) => {
+        if (!cls.parent_class_id) {
+          rootClasses.push(cls)
+        }
+      })
 
-    const buildNode = (classItem: CIClass): ClassTreeNode => {
-      const children = classes
-        .filter((c) => c.parent_class_id === classItem.class_id)
-        .map(buildNode)
+      const buildNode = (classItem: CIClass): ClassTreeNode => {
+        const children = classes
+          .filter((c) => c.parent_class_id === classItem.class_id)
+          .map(buildNode)
 
-      const hasChildren = children.length > 0
+        const hasChildren = children.length > 0
 
-      const titleContent = (
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            width: '100%',
-            padding: '4px 8px',
-            borderRadius: 4,
-            transition: 'background-color 0.2s',
-          }}
-        >
-          <Space size="small">
-            {classItem.is_abstract ? (
-              <FileOutlined style={{ color: '#faad14' }} />
-            ) : (
-              <NodeIndexOutlined style={{ color: '#52c41a' }} />
-            )}
-            <Text strong>{classItem.name}</Text>
-            <Tag color={classItem.is_abstract ? 'orange' : 'green'}>
-              {classItem.is_abstract ? 'Abstraite' : 'Concrète'}
-            </Tag>
-            <CICountDisplay classId={classItem.class_id} />
-          </Space>
+        const titleContent = (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              width: '100%',
+              padding: '4px 8px',
+              borderRadius: 4,
+              transition: 'background-color 0.2s',
+            }}
+          >
+            <Space size="small">
+              {classItem.is_abstract ? (
+                <FileOutlined style={{ color: '#faad14' }} />
+              ) : (
+                <NodeIndexOutlined style={{ color: '#52c41a' }} />
+              )}
+              <Text strong>{classItem.name}</Text>
+              <Tag color={classItem.is_abstract ? 'orange' : 'green'}>
+                {classItem.is_abstract ? 'Abstraite' : 'Concrète'}
+              </Tag>
+              <CICountDisplay classId={classItem.class_id} />
+            </Space>
 
-          <Space size="small" onClick={(e) => e.stopPropagation()}>
-            <Tooltip title="Voir détails">
-              <Button
-                type="text"
-                size="small"
-                icon={<BranchesOutlined />}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  navigate(`/classes/${classItem.class_id}`)
-                }}
-              />
-            </Tooltip>
-            <Tooltip title="Modifier">
-              <Button
-                type="text"
-                size="small"
-                icon={<EditOutlined />}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  navigate(`/classes/${classItem.class_id}/edit`)
-                }}
-              />
-            </Tooltip>
-            {!hasChildren && (
-              <Tooltip title="Supprimer">
+            <Space size="small" onClick={(e) => e.stopPropagation()}>
+              <Tooltip title="Voir détails">
                 <Button
                   type="text"
                   size="small"
-                  icon={<DeleteOutlined />}
-                  danger
+                  icon={<BranchesOutlined />}
                   onClick={(e) => {
                     e.stopPropagation()
-                    deleteClassMutation.mutate(classItem.class_id)
+                    navigate(`/classes/${classItem.class_id}`)
                   }}
-                  loading={deleteClassMutation.isPending}
                 />
               </Tooltip>
-            )}
-          </Space>
-        </div>
-      )
+              <Tooltip title="Modifier">
+                <Button
+                  type="text"
+                  size="small"
+                  icon={<EditOutlined />}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    navigate(`/classes/${classItem.class_id}/edit`)
+                  }}
+                />
+              </Tooltip>
+              {!hasChildren && (
+                <Tooltip title="Supprimer">
+                  <Button
+                    type="text"
+                    size="small"
+                    icon={<DeleteOutlined />}
+                    danger
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      deleteClassMutation.mutate(classItem.class_id)
+                    }}
+                    loading={deleteClassMutation.isPending}
+                  />
+                </Tooltip>
+              )}
+            </Space>
+          </div>
+        )
 
-      return {
-        key: classItem.class_id,
-        title: titleContent,
-        children: children.length > 0 ? children : undefined,
-        classData: classItem,
-        isLeaf: !hasChildren,
+        return {
+          key: classItem.class_id,
+          title: titleContent,
+          children: children.length > 0 ? children : undefined,
+          classData: classItem,
+          isLeaf: !hasChildren,
+        }
       }
-    }
 
-    return rootClasses.map(buildNode)
-  }, [navigate, deleteClassMutation])
+      return rootClasses.map(buildNode)
+    },
+    [navigate, deleteClassMutation]
+  )
 
   const treeData = useMemo(() => buildHierarchy(classes), [buildHierarchy, classes])
 

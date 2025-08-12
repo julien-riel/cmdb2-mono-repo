@@ -67,7 +67,9 @@ const renderFormBuilder = (props: any = {}) => {
   }
 
   return render(
-    createElement(QueryClientProvider, { client: queryClient },
+    createElement(
+      QueryClientProvider,
+      { client: queryClient },
       createElement(FormBuilder, defaultProps)
     )
   )

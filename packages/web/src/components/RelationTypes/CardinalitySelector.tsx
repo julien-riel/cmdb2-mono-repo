@@ -1,10 +1,6 @@
 import React from 'react'
 import { Radio, Space, Typography } from 'antd'
-import {
-  BranchesOutlined,
-  ForkOutlined,
-  ShareAltOutlined,
-} from '@ant-design/icons'
+import { BranchesOutlined, ForkOutlined, ShareAltOutlined } from '@ant-design/icons'
 import type { RadioChangeEvent } from 'antd'
 
 const { Text } = Typography

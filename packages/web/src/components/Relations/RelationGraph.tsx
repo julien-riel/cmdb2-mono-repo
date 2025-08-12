@@ -71,7 +71,7 @@ const NODE_SPACING = 120
 const COLORS = {
   center: '#1890ff',
   level1: '#52c41a',
-  level2: '#146cfaff', 
+  level2: '#146cfaff',
   level3: '#ff7875',
   level4: '#b37feb',
   level5: '#87e8de',
@@ -83,31 +83,38 @@ const COLORS = {
 }
 
 const getLevelColor = (level: number): string => {
-  const levelColors = [COLORS.center, COLORS.level1, COLORS.level2, COLORS.level3, COLORS.level4, COLORS.level5]
+  const levelColors = [
+    COLORS.center,
+    COLORS.level1,
+    COLORS.level2,
+    COLORS.level3,
+    COLORS.level4,
+    COLORS.level5,
+  ]
   return levelColors[Math.min(level, levelColors.length - 1)] || COLORS.level5
 }
 
 /**
  * Interactive graph component for visualizing CI relationships
- * 
+ *
  * This component renders a dynamic graph showing a CI and all its related CIs
  * up to a specified distance. It uses HTML5 Canvas for rendering and supports
  * various interaction modes and visualization options.
- * 
+ *
  * Features:
  * - Interactive zooming and distance control
- * - Force-based and hierarchical layout algorithms  
+ * - Force-based and hierarchical layout algorithms
  * - Node click interactions
  * - Fullscreen mode
  * - Real-time data updates
- * 
+ *
  * @param props - Component properties
  * @returns JSX element containing the relation graph
- * 
+ *
  * @example
  * ```tsx
- * <RelationGraph 
- *   ciId="server-01" 
+ * <RelationGraph
+ *   ciId="server-01"
  *   onNodeClick={(nodeId) => navigate(`/ci/${nodeId}`)}
  * />
  * ```
@@ -563,27 +570,45 @@ export const RelationGraph = ({ ciId, onNodeClick }: RelationGraphProps) => {
         <div className="mt-4 space-y-2">
           <div className="flex flex-wrap gap-4 text-sm">
             <div className="flex items-center space-x-2">
-              <div className="w-4 h-4 rounded-full" style={{ backgroundColor: COLORS.center }}></div>
+              <div
+                className="w-4 h-4 rounded-full"
+                style={{ backgroundColor: COLORS.center }}
+              ></div>
               <Text>CI central (niveau 0)</Text>
             </div>
             <div className="flex items-center space-x-2">
-              <div className="w-4 h-4 rounded-full" style={{ backgroundColor: COLORS.level1 }}></div>
+              <div
+                className="w-4 h-4 rounded-full"
+                style={{ backgroundColor: COLORS.level1 }}
+              ></div>
               <Text>Niveau 1</Text>
             </div>
             <div className="flex items-center space-x-2">
-              <div className="w-4 h-4 rounded-full" style={{ backgroundColor: COLORS.level2 }}></div>
+              <div
+                className="w-4 h-4 rounded-full"
+                style={{ backgroundColor: COLORS.level2 }}
+              ></div>
               <Text>Niveau 2</Text>
             </div>
             <div className="flex items-center space-x-2">
-              <div className="w-4 h-4 rounded-full" style={{ backgroundColor: COLORS.level3 }}></div>
+              <div
+                className="w-4 h-4 rounded-full"
+                style={{ backgroundColor: COLORS.level3 }}
+              ></div>
               <Text>Niveau 3</Text>
             </div>
             <div className="flex items-center space-x-2">
-              <div className="w-4 h-4 rounded-full" style={{ backgroundColor: COLORS.level4 }}></div>
+              <div
+                className="w-4 h-4 rounded-full"
+                style={{ backgroundColor: COLORS.level4 }}
+              ></div>
               <Text>Niveau 4</Text>
             </div>
             <div className="flex items-center space-x-2">
-              <div className="w-4 h-4 rounded-full" style={{ backgroundColor: COLORS.level5 }}></div>
+              <div
+                className="w-4 h-4 rounded-full"
+                style={{ backgroundColor: COLORS.level5 }}
+              ></div>
               <Text>Niveau 5+</Text>
             </div>
           </div>

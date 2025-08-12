@@ -9,7 +9,7 @@ const { Title, Text } = Typography
 
 /**
  * Maps API attribute definition to local format
- * 
+ *
  * @param apiDef - API attribute definition from backend
  * @returns Local attribute definition format
  */
@@ -28,7 +28,7 @@ const mapApiDefinitionToLocal = (
 
 /**
  * Dynamic form builder component for CI attributes
- * 
+ *
  * This component automatically generates form fields based on CI class attribute
  * definitions. It provides:
  * - Dynamic field generation based on data types
@@ -36,17 +36,17 @@ const mapApiDefinitionToLocal = (
  * - Support for complex attribute types (JSON, multi-value, enums)
  * - Integration with CI class schema
  * - Optimized rendering with memoization
- * 
+ *
  * The component handles various attribute data types including:
  * - String, Number, Boolean, Date
  * - JSON objects and arrays
  * - CIDR networks
  * - Enumerated values
  * - Multi-value attributes
- * 
+ *
  * @param props - Component properties
  * @returns JSX element containing the dynamic form
- * 
+ *
  * @example
  * ```tsx
  * <FormBuilder

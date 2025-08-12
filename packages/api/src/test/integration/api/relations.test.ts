@@ -151,12 +151,12 @@ describe('Relations API Integration Tests', () => {
       expect(limitResponse.body).toHaveProperty('meta');
       expect(limitResponse.body.meta).toHaveProperty('limit', 10);
       expect(limitResponse.body.meta).toHaveProperty('page', 1);
-      
-      // Test de pagination avec page paramètre 
+
+      // Test de pagination avec page paramètre
       const page1Response = await request(app).get('/api/relations?limit=5&page=1').expect(200);
       expect(page1Response.body.meta).toHaveProperty('limit', 5);
       expect(page1Response.body.meta).toHaveProperty('page', 1);
-      
+
       // Test avec offset
       const offsetResponse = await request(app).get('/api/relations?limit=5&offset=0').expect(200);
       expect(offsetResponse.body.meta).toHaveProperty('limit', 5);
@@ -170,14 +170,14 @@ describe('Relations API Integration Tests', () => {
       }
 
       const response = await request(app).get('/api/relations?limit=10&offset=0').expect(200);
-      
+
       expect(response.body).toHaveProperty('success', true);
       expect(response.body).toHaveProperty('meta');
       expect(response.body.meta).toHaveProperty('total');
       expect(response.body.meta).toHaveProperty('page');
       expect(response.body.meta).toHaveProperty('limit', 10);
       expect(response.body.meta).toHaveProperty('totalPages');
-      
+
       // Vérifier que le calcul de page est correct
       expect(response.body.meta.page).toBe(1); // Page 1 avec offset 0
       expect(response.body.meta.totalPages).toBeGreaterThanOrEqual(1);
@@ -186,7 +186,7 @@ describe('Relations API Integration Tests', () => {
     it('should handle page parameter correctly', async () => {
       // Test avec le paramètre page (page 2 avec limit 5)
       const response = await request(app).get('/api/relations?page=2&limit=5').expect(200);
-      
+
       expect(response.body).toHaveProperty('success', true);
       expect(response.body).toHaveProperty('meta');
       expect(response.body.meta).toHaveProperty('page', 2);
@@ -195,7 +195,7 @@ describe('Relations API Integration Tests', () => {
 
     it('should use default pagination values when not specified', async () => {
       const response = await request(app).get('/api/relations').expect(200);
-      
+
       expect(response.body).toHaveProperty('success', true);
       expect(response.body).toHaveProperty('meta');
       expect(response.body.meta).toHaveProperty('limit', 20); // Default limit
@@ -209,28 +209,28 @@ describe('Relations API Integration Tests', () => {
       const ciId2 = await createTestCI();
       const ciId3 = await createTestCI();
       const ciId4 = await createTestCI();
-      
+
       // Créer plusieurs relations du même type
       for (let i = 0; i < 3; i++) {
-        await request(app).post('/api/relations').send({
-          rel_type_id: relTypeId,
-          src_ci_id: ciId1,
-          dst_ci_id: i === 0 ? ciId2 : i === 1 ? ciId3 : ciId4,
-          status: 'identified',
-          confidence: 0.9,
-        });
+        await request(app)
+          .post('/api/relations')
+          .send({
+            rel_type_id: relTypeId,
+            src_ci_id: ciId1,
+            dst_ci_id: i === 0 ? ciId2 : i === 1 ? ciId3 : ciId4,
+            status: 'identified',
+            confidence: 0.9,
+          });
       }
 
       // Test de pagination avec filtre
-      const response = await request(app)
-        .get(`/api/relations?rel_type_id=${relTypeId}&limit=2&offset=0`)
-        .expect(200);
-      
+      const response = await request(app).get(`/api/relations?rel_type_id=${relTypeId}&limit=2&offset=0`).expect(200);
+
       expect(response.body).toHaveProperty('success', true);
       expect(response.body).toHaveProperty('data');
       expect(response.body).toHaveProperty('meta');
       expect(response.body.data.length).toBeLessThanOrEqual(2);
-      
+
       // Vérifier que toutes les relations ont le bon type
       for (const relation of response.body.data) {
         expect(relation.rel_type_id).toBe(relTypeId);

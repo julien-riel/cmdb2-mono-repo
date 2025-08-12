@@ -44,7 +44,9 @@ export const useCreateRelationType = () => {
       message.success('Type de relation créé avec succès')
     },
     onError: (error: any) => {
-      message.error(error.response?.data?.message || 'Erreur lors de la création du type de relation')
+      message.error(
+        error.response?.data?.message || 'Erreur lors de la création du type de relation'
+      )
     },
   })
 }
@@ -61,7 +63,9 @@ export const useUpdateRelationType = () => {
       message.success('Type de relation mis à jour avec succès')
     },
     onError: (error: any) => {
-      message.error(error.response?.data?.message || 'Erreur lors de la mise à jour du type de relation')
+      message.error(
+        error.response?.data?.message || 'Erreur lors de la mise à jour du type de relation'
+      )
     },
   })
 }
@@ -76,7 +80,9 @@ export const useDeleteRelationType = () => {
       message.success('Type de relation supprimé avec succès')
     },
     onError: (error: any) => {
-      message.error(error.response?.data?.message || 'Erreur lors de la suppression du type de relation')
+      message.error(
+        error.response?.data?.message || 'Erreur lors de la suppression du type de relation'
+      )
     },
   })
 }

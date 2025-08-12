@@ -116,10 +116,7 @@ export const CICreate = () => {
     <div className="space-y-6">
       {/* Breadcrumb */}
       <Breadcrumb
-        items={[
-          { title: <Link to="/ci">Configuration Items</Link> },
-          { title: 'Créer' },
-        ]}
+        items={[{ title: <Link to="/ci">Configuration Items</Link> }, { title: 'Créer' }]}
       />
 
       {/* Header */}
@@ -214,10 +211,7 @@ export const CICreate = () => {
             <Col xs={24} lg={12}>
               <Title level={4}>Informations complémentaires</Title>
 
-              <Form.Item
-                name="env_id"
-                label="Environnement"
-              >
+              <Form.Item name="env_id" label="Environnement">
                 <Select
                   placeholder="Sélectionner un environnement"
                   loading={environmentsLoading}

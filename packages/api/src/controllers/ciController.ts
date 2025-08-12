@@ -16,7 +16,7 @@ export class CIController {
     try {
       const limit = req.query.limit ? parseInt(req.query.limit as string) : 20;
       const page = req.query.page ? parseInt(req.query.page as string) : undefined;
-      const offset = page ? (page - 1) * limit : (req.query.offset ? parseInt(req.query.offset as string) : 0);
+      const offset = page ? (page - 1) * limit : req.query.offset ? parseInt(req.query.offset as string) : 0;
 
       const filters: CIQueryFilters = {
         class_id: req.query.class_id
