@@ -1,42 +1,36 @@
 import type { TokenService, UserService, UserInfo } from '../contracts/TokenService'
+import { useAuthStore } from '@/stores/authStore'
 
 /**
  * Zustand-based implementation of TokenService
  * This implementation bridges the contract with the actual Zustand store
  */
 export class ZustandTokenService implements TokenService, UserService {
-  private getAuthStore() {
-    // Use dynamic import to avoid circular dependencies
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { useAuthStore } = require('@/stores/authStore')
-    return useAuthStore
-  }
-
   getToken(): string | null {
-    return this.getAuthStore().getState().token
+    return useAuthStore.getState().token
   }
 
   getRefreshToken(): string | null {
-    return this.getAuthStore().getState().refreshToken
+    return useAuthStore.getState().refreshToken
   }
 
   setTokens(accessToken: string, refreshToken: string): void {
-    this.getAuthStore().getState().setTokens(accessToken, refreshToken)
+    useAuthStore.getState().setTokens(accessToken, refreshToken)
   }
 
   async logout(): Promise<void> {
-    await this.getAuthStore().getState().logout()
+    await useAuthStore.getState().logout()
   }
 
   getCurrentUser(): UserInfo | null {
-    return this.getAuthStore().getState().user
+    return useAuthStore.getState().user
   }
 
   setUser(user: UserInfo): void {
-    this.getAuthStore().getState().setUser(user)
+    useAuthStore.getState().setUser(user)
   }
 
   hasPermission(permission: string): boolean {
-    return this.getAuthStore().getState().hasPermission(permission)
+    return useAuthStore.getState().hasPermission(permission)
   }
 }

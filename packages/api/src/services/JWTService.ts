@@ -34,10 +34,21 @@ export class JWTService {
    */
   async validateToken(token: string): Promise<AuthenticatedUser> {
     try {
+      // Debug: log token information
+      logger.debug('Validation du token JWT', {
+        tokenLength: token ? token.length : 0,
+        tokenPrefix: token ? token.substring(0, 50) : 'null/undefined',
+        tokenType: typeof token
+      });
+
       // 1. Décoder le header pour obtenir le 'kid' (Key ID)
       const decoded = jwt.decode(token, { complete: true });
 
       if (!decoded || !decoded.header) {
+        logger.debug('Échec du décodage JWT', {
+          decoded: decoded,
+          hasHeader: decoded ? !!decoded.header : false
+        });
         throw new InvalidTokenError('Token JWT invalide - header manquant');
       }
 
@@ -104,9 +115,22 @@ export class JWTService {
         return this.keyCache.get(kid)!;
       }
 
-      // Récupérer la clé depuis le serveur JWKS
-      const key = await this.jwksClient.getSigningKey(kid);
-      const signingKey = key.getPublicKey();
+      let signingKey: string;
+
+      try {
+        // Essayer d'utiliser le client JWKS d'abord
+        logger.debug('Récupération de la clé via jwks-client', { kid });
+        const key = await this.jwksClient.getSigningKey(kid);
+        signingKey = key.getPublicKey();
+        logger.debug('Clé récupérée via jwks-client', { kid });
+      } catch (clientError) {
+        // Fallback: récupération manuelle des clés JWKS
+        logger.debug('Échec du client JWKS, tentative manuelle', { 
+          kid, 
+          error: clientError instanceof Error ? clientError.message : String(clientError) 
+        });
+        signingKey = await this.fetchJWKSManually(kid);
+      }
 
       // Mettre en cache pour les prochaines utilisations
       this.keyCache.set(kid, signingKey);
@@ -122,6 +146,56 @@ export class JWTService {
       });
 
       throw new InvalidTokenError(`Impossible de récupérer la clé de signature: ${kid}`);
+    }
+  }
+
+  /**
+   * Récupération manuelle des clés JWKS en cas de problème avec le client
+   */
+  private async fetchJWKSManually(kid: string): Promise<string> {
+    try {
+      logger.debug('Récupération manuelle des clés JWKS', { kid, jwksUri: this.config.jwksUri });
+
+      const response = await fetch(this.config.jwksUri);
+      if (!response.ok) {
+        throw new Error(`Erreur HTTP ${response.status}: ${response.statusText}`);
+      }
+
+      const jwks = await response.json();
+      logger.debug('JWKS récupéré', { keysCount: jwks.keys?.length });
+
+      if (!jwks.keys || !Array.isArray(jwks.keys)) {
+        throw new Error('Format JWKS invalide: pas de tableau "keys"');
+      }
+
+      const key = jwks.keys.find((k: any) => k.kid === kid);
+      if (!key) {
+        throw new Error(`Clé avec kid "${kid}" non trouvée dans JWKS`);
+      }
+
+      logger.debug('Clé trouvée dans JWKS', { kid, kty: key.kty, use: key.use });
+
+      // Construire la clé publique PEM à partir de la clé RSA
+      if (key.kty === 'RSA' && key.x5c && key.x5c[0]) {
+        const cert = key.x5c[0];
+        const pemKey = `-----BEGIN CERTIFICATE-----\n${cert.match(/.{1,64}/g)?.join('\n') || cert}\n-----END CERTIFICATE-----`;
+        logger.debug('Clé PEM construite à partir du certificat');
+        return pemKey;
+      } else if (key.kty === 'RSA' && key.n && key.e) {
+        // Fallback: construction manuelle de la clé RSA (plus complexe, non implémenté ici)
+        logger.warn(
+          'Construction de clé RSA à partir de n/e non implémentée, utilisation du certificat x5c uniquement',
+        );
+        throw new Error('Impossible de construire la clé publique RSA sans certificat x5c');
+      } else {
+        throw new Error(`Type de clé non supporté: ${key.kty}`);
+      }
+    } catch (error) {
+      logger.error('Erreur lors de la récupération manuelle JWKS', {
+        kid,
+        error: error instanceof Error ? error.message : String(error),
+      });
+      throw error;
     }
   }
 

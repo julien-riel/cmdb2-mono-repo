@@ -61,7 +61,23 @@ class Server {
     });
 
     process.on('unhandledRejection', (reason, promise) => {
-      logger.error('Promesse rejetée non gérée:', { reason, promise });
+      const errorInfo = {
+        reason: reason instanceof Error ? {
+          message: reason.message,
+          stack: reason.stack,
+          name: reason.name
+        } : reason,
+        promiseString: promise ? promise.toString() : 'unknown promise'
+      };
+      
+      logger.error('Promesse rejetée non gérée:', errorInfo);
+      
+      // En développement, ne pas faire planter le serveur pour les rejections non gérées
+      if (process.env.NODE_ENV === 'development') {
+        logger.warn('Mode développement: serveur continue malgré la promesse rejetée');
+        return;
+      }
+      
       process.exit(1);
     });
   }

@@ -128,6 +128,8 @@ export interface paths {
           page?: components['parameters']['PageParam']
           /** @description Nombre d'éléments par page */
           limit?: components['parameters']['LimitParam']
+          /** @description Nombre d'éléments à ignorer (pour la pagination) */
+          offset?: components['parameters']['OffsetParam']
           /** @description Terme de recherche */
           search?: components['parameters']['SearchParam']
           /** @description ID de la classe pour filtrer */
@@ -216,6 +218,8 @@ export interface paths {
           page?: components['parameters']['PageParam']
           /** @description Nombre d'éléments par page */
           limit?: components['parameters']['LimitParam']
+          /** @description Nombre d'éléments à ignorer (pour la pagination) */
+          offset?: components['parameters']['OffsetParam']
           /** @description Nom de la classe pour filtrer */
           class_name?: string
           /** @description Clé externe pour filtrer */
@@ -1053,6 +1057,8 @@ export interface paths {
           page?: components['parameters']['PageParam']
           /** @description Nombre d'éléments par page */
           limit?: components['parameters']['LimitParam']
+          /** @description Nombre d'éléments à ignorer (pour la pagination) */
+          offset?: components['parameters']['OffsetParam']
           /** @description ID du type de relation pour filtrer */
           rel_type_id?: string
           /** @description ID du CI source pour filtrer */
@@ -2065,6 +2071,8 @@ export interface components {
     LimitParam: number
     /** @description Terme de recherche */
     SearchParam: string
+    /** @description Nombre d'éléments à ignorer (pour la pagination) */
+    OffsetParam: number
   }
   requestBodies: never
   headers: never

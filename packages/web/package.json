@@ -22,7 +22,7 @@
     "lint:fix": "eslint . --fix --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\"",
     "typecheck": "tsc --noEmit",
-    "generate:types": "openapi-typescript doc/api/open-api.yaml -o src/types/api.ts",
+    "generate:types": "openapi-typescript ../api/open-api.yaml -o src/types/api.ts",
     "analyze:bundle": "node scripts/analyze-bundle.js",
     "build:analyze": "npm run build && npm run analyze:bundle",
     "prepare": "husky"
