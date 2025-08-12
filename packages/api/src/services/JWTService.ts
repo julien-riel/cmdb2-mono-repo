@@ -38,7 +38,7 @@ export class JWTService {
       logger.debug('Validation du token JWT', {
         tokenLength: token ? token.length : 0,
         tokenPrefix: token ? token.substring(0, 50) : 'null/undefined',
-        tokenType: typeof token
+        tokenType: typeof token,
       });
 
       // 1. Décoder le header pour obtenir le 'kid' (Key ID)
@@ -47,7 +47,7 @@ export class JWTService {
       if (!decoded || !decoded.header) {
         logger.debug('Échec du décodage JWT', {
           decoded: decoded,
-          hasHeader: decoded ? !!decoded.header : false
+          hasHeader: decoded ? !!decoded.header : false,
         });
         throw new InvalidTokenError('Token JWT invalide - header manquant');
       }
@@ -125,9 +125,9 @@ export class JWTService {
         logger.debug('Clé récupérée via jwks-client', { kid });
       } catch (clientError) {
         // Fallback: récupération manuelle des clés JWKS
-        logger.debug('Échec du client JWKS, tentative manuelle', { 
-          kid, 
-          error: clientError instanceof Error ? clientError.message : String(clientError) 
+        logger.debug('Échec du client JWKS, tentative manuelle', {
+          kid,
+          error: clientError instanceof Error ? clientError.message : String(clientError),
         });
         signingKey = await this.fetchJWKSManually(kid);
       }
@@ -161,7 +161,7 @@ export class JWTService {
         throw new Error(`Erreur HTTP ${response.status}: ${response.statusText}`);
       }
 
-      const jwks = await response.json();
+      const jwks: any = await response.json();
       logger.debug('JWKS récupéré', { keysCount: jwks.keys?.length });
 
       if (!jwks.keys || !Array.isArray(jwks.keys)) {
