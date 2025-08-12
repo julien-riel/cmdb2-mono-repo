@@ -26,13 +26,17 @@ npm run dev                       # Starts both API (port 3000) and Web (port 51
 
 ### Root-Level Commands
 ```bash
-npm run dev                       # Start API and Web concurrently
-npm run dev:api                   # Start API only
-npm run dev:web                   # Start Web only
+npm run dev                       # Start API and Web concurrently (WITHOUT auth)
+npm run dev:auth                  # Start API and Web with Keycloak authentication
+npm run dev:api                   # Start API only (without auth)
+npm run dev:api:auth              # Start API only (with Keycloak auth)
+npm run dev:web                   # Start Web only (without auth)
+npm run dev:web:auth              # Start Web only (with Keycloak auth)
 npm run build                     # Build all packages
 npm run test                      # Run all tests
 npm run docker:up                 # Start PostgreSQL + Keycloak
 npm run docker:down               # Stop Docker services
+npm run keycloak:setup            # Setup Keycloak realm and users
 ```
 
 ### API Development (packages/api)
@@ -125,15 +129,38 @@ Router   Zustand    TanStack
 
 ## Authentication Configuration
 
+### Development Modes
+
+**Without Authentication** (`npm run dev`):
+- API: Uses `NODE_ENV=development.noauth` to bypass JWT validation
+- Web: No authentication required
+- Fastest for local development and testing
+
+**With Keycloak Authentication** (`npm run dev:auth`):
+- API: JWT validation enabled, requires valid tokens from Keycloak
+- Web: `VITE_AUTH_MODE=keycloak` for full OAuth2/OIDC flow
+- Requires Keycloak to be running (`npm run docker:up`)
+
+### Development Users (Keycloak)
+
+Authentication uses **email address**, not username:
+
+| Email | Password | Username | Role | Access Level |
+|-------|----------|----------|------|--------------|
+| `admin@cmdb.local` | `admin123` | admin.test | Admin | Full access (CRUD + delete) |
+| `user@cmdb.local` | `user123` | user.test | User | Standard access (CRUD) |
+| `readonly@cmdb.local` | `readonly123` | readonly.test | ReadOnly | Read-only access |
+
 ### API Authentication
-- **Development**: Set `SKIP_JWT=true` in .env to bypass
+- **Development without auth**: `NODE_ENV=development.noauth`
+- **Development with auth**: Standard development mode with JWT validation
 - **Production**: JWT/OIDC with multiple providers (Keycloak, Azure AD)
 - **Testing**: Use `npm run token:all` to generate test tokens
 
 ### Web Authentication Modes
-- `VITE_AUTH_MODE=disabled` - No authentication (development)
+- `VITE_AUTH_MODE=disabled` - No authentication (default for `npm run dev`)
 - `VITE_AUTH_MODE=mock` - Simulated authentication (testing)
-- `VITE_AUTH_MODE=keycloak` - Production authentication
+- `VITE_AUTH_MODE=keycloak` - Full Keycloak authentication (used by `npm run dev:auth`)
 
 ## Testing Strategy
 
@@ -199,10 +226,11 @@ Router   Zustand    TanStack
    - Configure API: `cd packages/api && npm run config:setup:dev`
 
 2. **Daily Development**:
-   - Start services: `npm run dev` (from root)
+   - Start services: `npm run dev` (without auth) or `npm run dev:auth` (with Keycloak)
    - API runs on http://localhost:3000
    - Web runs on http://localhost:5173
    - pgAdmin available on http://localhost:8082
+   - Keycloak available on http://localhost:8080 (when using auth mode)
 
 3. **Before Committing**:
    - Run tests: `npm test`

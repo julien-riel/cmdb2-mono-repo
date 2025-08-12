@@ -34,15 +34,32 @@ npm install
 
 ### Développement
 
+#### Modes d'authentification
+
+**Mode développement sans authentification** (`npm run dev`) :
+- API : Authentification désactivée (`NODE_ENV=development.noauth`)
+- Web : Interface sans authentification
+- Idéal pour le développement rapide et les tests locaux
+
+**Mode développement avec authentification** (`npm run dev:auth`) :
+- API : Authentification JWT/OIDC activée via Keycloak
+- Web : Interface avec authentification Keycloak (`VITE_AUTH_MODE=keycloak`)
+- Nécessite Keycloak configuré et démarré
+
 ```bash
-# Démarrer les deux applications en parallèle
+# Démarrer SANS authentification (mode développement rapide)
 npm run dev
 
+# Démarrer AVEC authentification Keycloak
+npm run dev:auth
+
 # Démarrer uniquement l'API
-npm run dev:api
+npm run dev:api        # Sans auth
+npm run dev:api:auth   # Avec auth
 
 # Démarrer uniquement le front-end
-npm run dev:web
+npm run dev:web        # Sans auth
+npm run dev:web:auth   # Avec auth Keycloak
 
 # Démarrer les services Docker (PostgreSQL, Keycloak)
 npm run docker:up
@@ -115,6 +132,8 @@ Le front-end se configure via les variables d'environnement Vite. Voir `packages
 
 ## Démarrage rapide
 
+### Sans authentification (développement simple)
+
 1. Démarrer la base de données :
 ```bash
 npm run docker:up
@@ -133,6 +152,37 @@ npm run dev
 ```
 
 L'API sera accessible sur http://localhost:3000 et le front-end sur http://localhost:5173
+
+### Avec authentification Keycloak
+
+1. Démarrer les services Docker (PostgreSQL + Keycloak) :
+```bash
+npm run docker:up
+```
+
+2. Configurer Keycloak (première fois seulement) :
+```bash
+npm run keycloak:setup
+```
+
+3. Démarrer les applications avec authentification :
+```bash
+npm run dev:auth
+```
+
+#### Utilisateurs de développement Keycloak
+
+**Note** : L'authentification se fait avec l'adresse courriel, pas le nom d'utilisateur.
+
+| Courriel | Mot de passe | Nom d'utilisateur | Rôle | Description |
+|----------|--------------|-------------------|------|-------------|
+| `admin@cmdb.local` | `admin123` | admin.test | Admin | Accès complet (lecture/écriture/suppression) |
+| `user@cmdb.local` | `user123` | user.test | User | Accès standard (lecture/écriture) |
+| `readonly@cmdb.local` | `readonly123` | readonly.test | ReadOnly | Accès en lecture seule |
+
+**Connexion** : http://localhost:5173 → Cliquer sur "Se connecter" → Utiliser le **courriel** et le mot de passe ci-dessus
+
+L'API sera accessible sur http://localhost:3000 (avec JWT requis) et le front-end sur http://localhost:5173
 
 ## Architecture
 
