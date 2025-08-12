@@ -12,7 +12,7 @@
     "dev:auth": "npm run keycloak:setup && concurrently \"npm run dev:api:auth\" \"npm run dev:web:auth\"",
     "dev:api": "JWT_SKIP_VALIDATION=true NODE_ENV=development npm run dev --workspace=@cmdb2/api",
     "dev:api:auth": "JWT_SKIP_VALIDATION=false npm run dev --workspace=@cmdb2/api",
-    "dev:web": "npm run dev --workspace=@cmdb2/web",
+    "dev:web": "VITE_AUTH_MODE=disabled npm run dev --workspace=@cmdb2/web",
     "dev:web:auth": "VITE_AUTH_MODE=keycloak npm run dev --workspace=@cmdb2/web",
     "build": "npm run build:api && npm run build:web",
     "keycloak:setup": "./keycloak/setup-keycloak.sh",
