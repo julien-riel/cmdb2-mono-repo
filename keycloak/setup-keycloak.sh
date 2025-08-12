@@ -340,6 +340,80 @@ create_test_users() {
     echo "   readonly.test / readonly123 (lecture seule)"
 }
 
+# Fonction pour assigner les rôles aux utilisateurs
+assign_roles_to_users() {
+    local token="$1"
+    
+    echo "🔗 Assignation des rôles aux utilisateurs..."
+    
+    # Fonction helper pour extraire l'ID depuis JSON en utilisant sed
+    extract_id() {
+        echo "$1" | sed -n 's/.*"id":"\([^"]*\)".*/\1/p' | head -1
+    }
+    
+    # Admin user
+    local admin_response=$(curl -s -X GET "$KEYCLOAK_URL/admin/realms/$REALM_NAME/users?username=admin.test" \
+        -H "Authorization: Bearer $token")
+    local admin_id=$(extract_id "$admin_response")
+    
+    if [ ! -z "$admin_id" ]; then
+        # Récupérer l'ID du rôle cmdb-admin
+        local admin_role_response=$(curl -s -X GET "$KEYCLOAK_URL/admin/realms/$REALM_NAME/roles/cmdb-admin" \
+            -H "Authorization: Bearer $token")
+        local admin_role_id=$(extract_id "$admin_role_response")
+        
+        if [ ! -z "$admin_role_id" ]; then
+            curl -s -X POST "$KEYCLOAK_URL/admin/realms/$REALM_NAME/users/$admin_id/role-mappings/realm" \
+                -H "Authorization: Bearer $token" \
+                -H "Content-Type: application/json" \
+                -d '[{"id": "'$admin_role_id'", "name": "cmdb-admin"}]' || true
+            echo "✅ Rôle cmdb-admin assigné à admin.test"
+        fi
+    fi
+    
+    # User standard
+    local user_response=$(curl -s -X GET "$KEYCLOAK_URL/admin/realms/$REALM_NAME/users?username=user.test" \
+        -H "Authorization: Bearer $token")
+    local user_id=$(extract_id "$user_response")
+    
+    if [ ! -z "$user_id" ]; then
+        # Récupérer l'ID du rôle cmdb-user
+        local user_role_response=$(curl -s -X GET "$KEYCLOAK_URL/admin/realms/$REALM_NAME/roles/cmdb-user" \
+            -H "Authorization: Bearer $token")
+        local user_role_id=$(extract_id "$user_role_response")
+        
+        if [ ! -z "$user_role_id" ]; then
+            curl -s -X POST "$KEYCLOAK_URL/admin/realms/$REALM_NAME/users/$user_id/role-mappings/realm" \
+                -H "Authorization: Bearer $token" \
+                -H "Content-Type: application/json" \
+                -d '[{"id": "'$user_role_id'", "name": "cmdb-user"}]' || true
+            echo "✅ Rôle cmdb-user assigné à user.test"
+        fi
+    fi
+    
+    # ReadOnly user
+    local readonly_response=$(curl -s -X GET "$KEYCLOAK_URL/admin/realms/$REALM_NAME/users?username=readonly.test" \
+        -H "Authorization: Bearer $token")
+    local readonly_id=$(extract_id "$readonly_response")
+    
+    if [ ! -z "$readonly_id" ]; then
+        # Récupérer l'ID du rôle cmdb-readonly
+        local readonly_role_response=$(curl -s -X GET "$KEYCLOAK_URL/admin/realms/$REALM_NAME/roles/cmdb-readonly" \
+            -H "Authorization: Bearer $token")
+        local readonly_role_id=$(extract_id "$readonly_role_response")
+        
+        if [ ! -z "$readonly_role_id" ]; then
+            curl -s -X POST "$KEYCLOAK_URL/admin/realms/$REALM_NAME/users/$readonly_id/role-mappings/realm" \
+                -H "Authorization: Bearer $token" \
+                -H "Content-Type: application/json" \
+                -d '[{"id": "'$readonly_role_id'", "name": "cmdb-readonly"}]' || true
+            echo "✅ Rôle cmdb-readonly assigné à readonly.test"
+        fi
+    fi
+    
+    echo "✅ Assignation des rôles terminée"
+}
+
 # Script principal
 main() {
     echo "🚀 Démarrage de Keycloak avec Docker Compose..."
@@ -366,6 +440,7 @@ main() {
     create_roles "$admin_token"
     create_groups "$admin_token"
     create_test_users "$admin_token"
+    assign_roles_to_users "$admin_token"
     
     echo ""
     echo "🎉 Configuration de Keycloak terminée!"

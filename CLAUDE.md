@@ -145,11 +145,38 @@ Router   Zustand    TanStack
 
 Authentication uses **email address**, not username:
 
-| Email | Password | Username | Role | Access Level |
-|-------|----------|----------|------|--------------|
-| `admin@cmdb.local` | `admin123` | admin.test | Admin | Full access (CRUD + delete) |
-| `user@cmdb.local` | `user123` | user.test | User | Standard access (CRUD) |
-| `readonly@cmdb.local` | `readonly123` | readonly.test | ReadOnly | Read-only access |
+| Email | Password | Username | Keycloak Role | Access Level |
+|-------|----------|----------|---------------|--------------|
+| `admin@cmdb.local` | `admin123` | admin.test | `cmdb-admin` | Full access (CRUD + delete + admin) |
+| `user@cmdb.local` | `user123` | user.test | `cmdb-user` | Standard access (CRUD) |
+| `readonly@cmdb.local` | `readonly123` | readonly.test | `cmdb-readonly` | Read-only access |
+
+### Keycloak Roles and Groups Configuration
+
+**Roles** (automatically assigned to users):
+- `cmdb-admin`: Full administrative privileges
+- `cmdb-user`: Standard user with CRUD operations
+- `cmdb-readonly`: Read-only access to all resources
+
+**Groups** (created but not assigned by default):
+- `CMDB-Administrators`: Admin group (can be used for LDAP/AD integration)
+- `CMDB-Users`: Standard users group
+- `CMDB-Readers`: Read-only users group
+
+### Permission Mapping
+
+The application maps Keycloak roles to internal permissions in `/packages/web/src/services/auth.service.ts`:
+
+```typescript
+'cmdb-admin' → ['ci:create', 'ci:read', 'ci:update', 'ci:delete', 'ci:admin', 
+                'class:manage', 'relation:manage', 'relation:create', 
+                'relation:read', 'relation:update', 'relation:delete', 'admin:read']
+'cmdb-user' → ['ci:admin', 'ci:create', 'ci:read', 'ci:update', 
+               'relation:create', 'relation:read', 'relation:update']
+'cmdb-readonly' → ['ci:read', 'relation:read']
+```
+
+**Important**: After running `npm run keycloak:setup`, roles are automatically assigned to test users. For production, configure role mappings through Keycloak admin console or integrate with your organization's identity provider.
 
 ### API Authentication
 - **Development without auth**: `NODE_ENV=development.noauth`

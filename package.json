@@ -9,7 +9,7 @@
   ],
   "scripts": {
     "dev": "concurrently \"npm run dev:api\" \"npm run dev:web\"",
-    "dev:auth": "concurrently \"npm run dev:api:auth\" \"npm run dev:web:auth\"",
+    "dev:auth": "npm run keycloak:setup && concurrently \"npm run dev:api:auth\" \"npm run dev:web:auth\"",
     "dev:api": "NODE_ENV=development.noauth npm run dev --workspace=@cmdb2/api",
     "dev:api:auth": "JWT_SKIP_VALIDATION=false npm run dev --workspace=@cmdb2/api",
     "dev:web": "npm run dev --workspace=@cmdb2/web",
@@ -32,7 +32,7 @@
     "clean:web": "npm run clean --workspace=@cmdb2/web",
     "install:all": "npm install",
     "docker:up": "docker-compose --profile auth up -d",
-    "docker:down": "docker-compose down",
+    "docker:down": "docker-compose --profile auth down",
     "docker:logs": "docker-compose logs -f"
   },
   "devDependencies": {

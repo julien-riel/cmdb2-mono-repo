@@ -293,19 +293,38 @@ class AuthService {
   // Helper pour mapper les rôles aux permissions
   private getRolePermissions(roles: string[]): string[] {
     const permissionMap: Record<string, string[]> = {
-      Admin: [
+      'cmdb-admin': [
         'ci:create',
         'ci:read',
         'ci:update',
         'ci:delete',
+        'ci:admin',
         'class:manage',
         'relation:manage',
         'relation:create',
         'relation:read',
         'relation:update',
         'relation:delete',
+        'admin:read',
       ],
-      User: ['ci:admin', 'ci:create', 'ci:read', 'ci:update', 'relation:create', 'relation:read'],
+      'cmdb-user': ['ci:admin', 'ci:create', 'ci:read', 'ci:update', 'relation:create', 'relation:read', 'relation:update'],
+      'cmdb-readonly': ['ci:read', 'relation:read'],
+      // Support for legacy role names
+      Admin: [
+        'ci:create',
+        'ci:read',
+        'ci:update',
+        'ci:delete',
+        'ci:admin',
+        'class:manage',
+        'relation:manage',
+        'relation:create',
+        'relation:read',
+        'relation:update',
+        'relation:delete',
+        'admin:read',
+      ],
+      User: ['ci:admin', 'ci:create', 'ci:read', 'ci:update', 'relation:create', 'relation:read', 'relation:update'],
       ReadOnly: ['ci:read', 'relation:read'],
     }
 

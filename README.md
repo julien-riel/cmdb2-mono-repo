@@ -174,13 +174,35 @@ npm run dev:auth
 
 **Note** : L'authentification se fait avec l'adresse courriel, pas le nom d'utilisateur.
 
-| Courriel | Mot de passe | Nom d'utilisateur | Rôle | Description |
-|----------|--------------|-------------------|------|-------------|
-| `admin@cmdb.local` | `admin123` | admin.test | Admin | Accès complet (lecture/écriture/suppression) |
-| `user@cmdb.local` | `user123` | user.test | User | Accès standard (lecture/écriture) |
-| `readonly@cmdb.local` | `readonly123` | readonly.test | ReadOnly | Accès en lecture seule |
+| Courriel | Mot de passe | Nom d'utilisateur | Rôle Keycloak | Permissions CMDB |
+|----------|--------------|-------------------|---------------|------------------|
+| `admin@cmdb.local` | `admin123` | admin.test | `cmdb-admin` | Accès complet (CRUD + suppression + administration) |
+| `user@cmdb.local` | `user123` | user.test | `cmdb-user` | Accès standard (CRUD sur CI et relations) |
+| `readonly@cmdb.local` | `readonly123` | readonly.test | `cmdb-readonly` | Lecture seule sur toutes les ressources |
 
 **Connexion** : http://localhost:5173 → Cliquer sur "Se connecter" → Utiliser le **courriel** et le mot de passe ci-dessus
+
+#### Configuration des rôles et groupes Keycloak
+
+Le script `npm run keycloak:setup` configure automatiquement :
+
+**Rôles Keycloak** :
+- `cmdb-admin` : Administrateur avec tous les droits
+- `cmdb-user` : Utilisateur standard avec droits CRUD
+- `cmdb-readonly` : Utilisateur en lecture seule
+
+**Groupes Keycloak** (créés mais non utilisés par défaut) :
+- `CMDB-Administrators` : Groupe pour les administrateurs
+- `CMDB-Users` : Groupe pour les utilisateurs standards  
+- `CMDB-Readers` : Groupe pour les utilisateurs en lecture seule
+
+**Mapping des permissions** dans l'application :
+
+| Rôle Keycloak | Permissions accordées |
+|---------------|----------------------|
+| `cmdb-admin` | `ci:create`, `ci:read`, `ci:update`, `ci:delete`, `ci:admin`, `class:manage`, `relation:manage`, `relation:create`, `relation:read`, `relation:update`, `relation:delete`, `admin:read` |
+| `cmdb-user` | `ci:admin`, `ci:create`, `ci:read`, `ci:update`, `relation:create`, `relation:read`, `relation:update` |
+| `cmdb-readonly` | `ci:read`, `relation:read` |
 
 L'API sera accessible sur http://localhost:3000 (avec JWT requis) et le front-end sur http://localhost:5173
 
@@ -206,6 +228,7 @@ L'API sera accessible sur http://localhost:3000 (avec JWT requis) et le front-en
 ## Documentation
 
 - [Guide d'authentification](AUTHENTICATION.md)
+- [Intégration Microsoft Entra ID](ENTRA-ID-INTEGRATION.md)
 - [Documentation API](packages/api/README.md)
 - [Documentation Front-end](packages/web/README.md)
 - [Guide de configuration](packages/api/CONFIGURATION.md)
