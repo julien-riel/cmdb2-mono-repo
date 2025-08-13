@@ -43,18 +43,20 @@ class CMDBApp {
    */
   private initializeMiddlewares(): void {
     // Sécurité avec CSP modifiée pour permettre les scripts et styles inline
-    this.app.use(helmet({
-      contentSecurityPolicy: {
-        directives: {
-          defaultSrc: ["'self'"],
-          styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
-          scriptSrc: ["'self'", "'unsafe-inline'"],
-          fontSrc: ["'self'", "https://fonts.gstatic.com"],
-          imgSrc: ["'self'", "data:", "https:"],
-          connectSrc: ["'self'"],
+    this.app.use(
+      helmet({
+        contentSecurityPolicy: {
+          directives: {
+            defaultSrc: ["'self'"],
+            styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+            scriptSrc: ["'self'", "'unsafe-inline'"],
+            fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+            imgSrc: ["'self'", 'data:', 'https:'],
+            connectSrc: ["'self'"],
+          },
         },
-      },
-    }));
+      }),
+    );
 
     // CORS
     this.app.use(
@@ -142,17 +144,17 @@ class CMDBApp {
     const publicPath = path.join(process.cwd(), 'public');
     if (fs.existsSync(publicPath)) {
       logger.info(`📁 Serving static files from ${publicPath}`);
-      
+
       // Servir les fichiers statiques
       this.app.use(express.static(publicPath));
-      
+
       // Pour le SPA React, rediriger toutes les routes non-API vers index.html
       this.app.get('*', (req, res, next) => {
         // Ne pas intercepter les routes API
         if (req.path.startsWith('/api')) {
           return next();
         }
-        
+
         const indexPath = path.join(publicPath, 'index.html');
         if (fs.existsSync(indexPath)) {
           res.sendFile(indexPath);

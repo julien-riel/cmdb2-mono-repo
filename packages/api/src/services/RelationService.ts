@@ -519,13 +519,13 @@ export class RelationService {
       // Pour la profondeur 2 et plus, implémenter une traversée récursive
       const visitedCIs = new Set<string>([ciId]);
       const allDiscoveredCIs = new Map<string, any>();
-      
+
       // Breadth-first search pour chaque niveau de profondeur
       let currentLevelCIs = [ciId];
-      
+
       for (let currentDepth = 1; currentDepth < depth; currentDepth++) {
         const nextLevelCIs: string[] = [];
-        
+
         // Pour chaque CI du niveau actuel, récupérer ses relations
         for (const currentCiId of currentLevelCIs) {
           if (!allDiscoveredCIs.has(currentCiId)) {
@@ -535,13 +535,13 @@ export class RelationService {
               ci_id: currentCiId,
               relations,
             });
-            
+
             // Collecter les CIs connectés pour le niveau suivant
             const connectedCIs = [
               ...relations.outgoing_relations.map(rel => rel.dst_ci_id),
               ...relations.incoming_relations.map(rel => rel.src_ci_id),
             ];
-            
+
             for (const connectedCiId of connectedCIs) {
               if (!visitedCIs.has(connectedCiId)) {
                 visitedCIs.add(connectedCiId);
@@ -550,9 +550,9 @@ export class RelationService {
             }
           }
         }
-        
+
         currentLevelCIs = nextLevelCIs;
-        
+
         // Si aucun nouveau CI trouvé, arrêter la traversée
         if (nextLevelCIs.length === 0) {
           break;
@@ -560,8 +560,7 @@ export class RelationService {
       }
 
       // Convertir la map en tableau pour la compatibilité avec le format existant
-      const transitiveRelations = Array.from(allDiscoveredCIs.values())
-        .filter(item => item.ci_id !== ciId); // Exclure le CI central
+      const transitiveRelations = Array.from(allDiscoveredCIs.values()).filter(item => item.ci_id !== ciId); // Exclure le CI central
 
       return {
         direct: directRelations,

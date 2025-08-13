@@ -195,7 +195,7 @@ export const RelationGraph = ({ ciId, onNodeClick }: RelationGraphProps) => {
 
     // Build the full relation list from API shape
     const allRelations: CIRelation[] = []
-    
+
     // Handle depth=1 structure (flat structure with direct relations)
     if ((transitiveData as any).outgoing_relations || (transitiveData as any).incoming_relations) {
       if (Array.isArray((transitiveData as any).outgoing_relations)) {
@@ -206,7 +206,7 @@ export const RelationGraph = ({ ciId, onNodeClick }: RelationGraphProps) => {
       }
     } else {
       // Handle depth>=2 structure (nested structure with direct and transitive)
-      
+
       // Add direct relations (from direct.outgoing_relations and direct.incoming_relations)
       if (transitiveData.direct) {
         if (Array.isArray((transitiveData.direct as any).outgoing_relations)) {
@@ -216,7 +216,7 @@ export const RelationGraph = ({ ciId, onNodeClick }: RelationGraphProps) => {
           allRelations.push(...(transitiveData.direct as any).incoming_relations)
         }
       }
-      
+
       // Add transitive relations (from each CI's nested relations)
       if (Array.isArray(transitiveData.transitive)) {
         transitiveData.transitive.forEach((transitiveCI: any) => {
