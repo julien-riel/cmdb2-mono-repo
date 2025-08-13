@@ -60,17 +60,38 @@ export function loadEnvironmentConfig(): EnvironmentConfig {
     logger.warn(`⚠️  Fichier .env.${nodeEnv} non trouvé, utilisation de la configuration par défaut`);
   }
 
+  // Parse DATABASE_URL if provided (takes precedence over individual variables)
+  let dbHost = process.env.DB_HOST || 'localhost';
+  let dbPort = parseInt(process.env.DB_PORT || '5432');
+  let dbName = process.env.DB_NAME || 'cmdb';
+  let dbUser = process.env.DB_USER || 'postgres';
+  let dbPassword = process.env.DB_PASSWORD || 'password';
+
+  if (process.env.DATABASE_URL) {
+    try {
+      const url = new URL(process.env.DATABASE_URL);
+      dbHost = url.hostname;
+      dbPort = parseInt(url.port || '5432');
+      dbName = url.pathname.slice(1); // Remove leading slash
+      dbUser = url.username;
+      dbPassword = decodeURIComponent(url.password);
+      logger.info(`📦 Using DATABASE_URL for database configuration`);
+    } catch (error) {
+      logger.error('❌ Invalid DATABASE_URL format', error);
+    }
+  }
+
   // Validation et conversion des types
   const config: EnvironmentConfig = {
     NODE_ENV: process.env.NODE_ENV || 'development',
     PORT: parseInt(process.env.PORT || '3000'),
 
     // Base de données
-    DB_HOST: process.env.DB_HOST || 'localhost',
-    DB_PORT: parseInt(process.env.DB_PORT || '5432'),
-    DB_NAME: process.env.DB_NAME || 'cmdb',
-    DB_USER: process.env.DB_USER || 'postgres',
-    DB_PASSWORD: process.env.DB_PASSWORD || 'password',
+    DB_HOST: dbHost,
+    DB_PORT: dbPort,
+    DB_NAME: dbName,
+    DB_USER: dbUser,
+    DB_PASSWORD: dbPassword,
     DB_SCHEMA: process.env.DB_SCHEMA || 'cmdb',
 
     // Logging

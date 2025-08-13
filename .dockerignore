@@ -1,0 +1,65 @@
+# Node modules
+**/node_modules
+**/.pnp
+**/.pnp.js
+
+# Testing
+**/coverage
+**/.nyc_output
+**/__tests__
+**/*.test.*
+**/*.spec.*
+
+# Production builds (will be built in Docker)
+**/dist
+**/build
+**/public
+
+# Development files
+**/.env
+**/.env.local
+**/.env.*.local
+**/*.log
+**/npm-debug.log*
+**/yarn-debug.log*
+**/yarn-error.log*
+**/lerna-debug.log*
+**/.eslintcache
+
+# Editor directories and files
+.idea
+.vscode
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+**/.DS_Store
+
+# Git
+.git
+.gitignore
+
+# Docker
+Dockerfile
+.dockerignore
+docker-compose.yml
+docker-compose.*.yml
+
+# Documentation
+*.md
+docs
+LICENSE
+
+# CI/CD
+.github
+.gitlab-ci.yml
+.travis.yml
+
+# Scripts de développement local
+reset-db.sh
+build-docker.sh
+
+# Répertoire claude
+.claude
+**/.claude

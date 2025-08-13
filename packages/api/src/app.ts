@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import * as OpenApiValidator from 'express-openapi-validator';
 import path from 'path';
+import fs from 'fs';
 import { config, logger } from './config';
 import { authConfig, validateAuthConfig } from './config/auth';
 import { JWTService } from './services/JWTService';
@@ -126,16 +127,40 @@ class CMDBApp {
     // Routes API
     this.app.use('/api', routes);
 
-    // Route de base
-    this.app.get('/', (req, res) => {
-      res.json({
-        success: true,
-        message: 'API CMDB - Configuration Management Database',
-        version: '1.0.0',
-        documentation: '/api',
-        health: '/api/health',
+    // Servir les fichiers statiques du web build si le répertoire public existe
+    const publicPath = path.join(process.cwd(), 'public');
+    if (fs.existsSync(publicPath)) {
+      logger.info(`📁 Serving static files from ${publicPath}`);
+      
+      // Servir les fichiers statiques
+      this.app.use(express.static(publicPath));
+      
+      // Pour le SPA React, rediriger toutes les routes non-API vers index.html
+      this.app.get('*', (req, res, next) => {
+        // Ne pas intercepter les routes API
+        if (req.path.startsWith('/api')) {
+          return next();
+        }
+        
+        const indexPath = path.join(publicPath, 'index.html');
+        if (fs.existsSync(indexPath)) {
+          res.sendFile(indexPath);
+        } else {
+          next();
+        }
       });
-    });
+    } else {
+      // Route de base si pas de fichiers statiques
+      this.app.get('/', (req, res) => {
+        res.json({
+          success: true,
+          message: 'API CMDB - Configuration Management Database',
+          version: '1.0.0',
+          documentation: '/api',
+          health: '/api/health',
+        });
+      });
+    }
   }
 
   /**

@@ -1,0 +1,77 @@
+version: '3.8'
+
+services:
+  # Base de données PostgreSQL
+  postgres:
+    image: postgres:16-alpine
+    container_name: cmdb-postgres
+    environment:
+      POSTGRES_USER: cmdb_user
+      POSTGRES_PASSWORD: cmdb_password
+      POSTGRES_DB: cmdb
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - cmdb-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cmdb_user -d cmdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # API CMDB avec Web intégré
+  cmdb-api:
+    image: cmdb-api:latest
+    container_name: cmdb-api
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://cmdb_user:cmdb_password@postgres:5432/cmdb
+      JWT_SECRET: ${JWT_SECRET:-your-secret-key-change-me}
+      BASE_HREF: ${BASE_HREF:-/}
+      CORS_ORIGIN: ${CORS_ORIGIN:-*}
+      # Optionnel pour Keycloak
+      OIDC_ISSUER: ${OIDC_ISSUER:-}
+      OIDC_JWKS_URI: ${OIDC_JWKS_URI:-}
+      OIDC_AUDIENCE: ${OIDC_AUDIENCE:-}
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - cmdb-network
+    restart: unless-stopped
+
+  # Optionnel: Keycloak pour l'authentification
+  keycloak:
+    image: quay.io/keycloak/keycloak:25.0
+    container_name: cmdb-keycloak
+    profiles:
+      - auth
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: cmdb_user
+      KC_DB_PASSWORD: cmdb_password
+      KC_HOSTNAME_STRICT: false
+      KC_HTTP_ENABLED: true
+      KC_HOSTNAME_STRICT_HTTPS: false
+    command: start-dev
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - cmdb-network
+
+networks:
+  cmdb-network:
+    driver: bridge
+
+volumes:
+  postgres_data:

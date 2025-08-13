@@ -1,9 +1,7 @@
 import { logger } from './logger';
 import path from 'path';
-import dotenv from 'dotenv';
 import { spawn } from 'child_process';
-
-dotenv.config();
+import { loadEnvironmentConfig } from './environment';
 
 export interface MigrationConfig {
   databaseUrl: string;
@@ -16,14 +14,10 @@ export class MigrationManager {
   protected config: MigrationConfig;
 
   constructor() {
-    const dbHost = process.env.DB_HOST || 'localhost';
-    const dbPort = process.env.DB_PORT || '5432';
-    const dbName = process.env.DB_NAME || 'cmdb';
-    const dbUser = process.env.DB_USER || 'postgres';
-    const dbPassword = process.env.DB_PASSWORD || 'password';
+    const env = loadEnvironmentConfig();
 
     this.config = {
-      databaseUrl: `postgres://${dbUser}:${dbPassword}@${dbHost}:${dbPort}/${dbName}`,
+      databaseUrl: `postgres://${env.DB_USER}:${env.DB_PASSWORD}@${env.DB_HOST}:${env.DB_PORT}/${env.DB_NAME}`,
       migrationsTable: 'pgmigrations',
       migrationsSchema: 'public',
       migrationsDirectory: path.join(process.cwd(), 'migrations'),

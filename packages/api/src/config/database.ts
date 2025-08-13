@@ -1,5 +1,6 @@
 import { Pool, PoolConfig } from 'pg';
 import { logger } from './logger';
+import { loadEnvironmentConfig } from './environment';
 
 export class DatabaseConnection {
   private static instance: DatabaseConnection | null = null;
@@ -7,12 +8,13 @@ export class DatabaseConnection {
   private pool: Pool;
 
   private constructor() {
+    const env = loadEnvironmentConfig();
     const config: PoolConfig = {
-      host: process.env.DB_HOST || 'localhost',
-      port: parseInt(process.env.DB_PORT || '5432'),
-      database: process.env.DB_NAME || 'cmdb',
-      user: process.env.DB_USER || 'postgres',
-      password: process.env.DB_PASSWORD || 'password',
+      host: env.DB_HOST,
+      port: env.DB_PORT,
+      database: env.DB_NAME,
+      user: env.DB_USER,
+      password: env.DB_PASSWORD,
       max: 20,
       idleTimeoutMillis: 30000,
       connectionTimeoutMillis: 10000,
@@ -31,7 +33,8 @@ export class DatabaseConnection {
   }
 
   public static getInstance(): DatabaseConnection {
-    const requestedDbName = process.env.DB_NAME || 'cmdb';
+    const env = loadEnvironmentConfig();
+    const requestedDbName = env.DB_NAME;
 
     // Si l'instance existe mais pour une BD différente, reset l'instance
     if (DatabaseConnection.instance && DatabaseConnection.currentDbName !== requestedDbName) {

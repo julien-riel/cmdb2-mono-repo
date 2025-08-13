@@ -81,6 +81,59 @@ npm run build:api
 npm run build:web
 ```
 
+### Build Docker (API + Web dans une seule image)
+
+Le projet supporte la création d'une image Docker unique contenant l'API et l'interface web. 
+**Note**: En développement, le web est servi par Vite (port 5173), mais dans l'image Docker, il est servi directement par Express depuis le répertoire `public/` :
+
+```bash
+# Build simple avec les valeurs par défaut
+./docker/build-docker.sh
+
+# Build avec tag personnalisé
+./docker/build-docker.sh --name cmdb-prod --tag v1.2.3
+
+# Build avec base href personnalisé (pour déploiement sous-répertoire)
+./docker/build-docker.sh --base-href /cmdb/
+
+# Test local de l'image
+./docker/test-docker-local.sh
+```
+
+#### Déploiement avec Docker Compose
+
+```bash
+# Déploiement production (PostgreSQL + API/Web)
+docker-compose -f docker-compose.prod.yml up -d
+
+# Déploiement avec authentification Keycloak
+docker-compose -f docker-compose.prod.yml --profile auth up -d
+```
+
+#### Variables d'environnement Docker
+
+L'image Docker supporte les variables d'environnement suivantes :
+
+| Variable | Description | Requis | Défaut |
+|----------|-------------|--------|--------|
+| `DATABASE_URL` | URL de connexion PostgreSQL | ✅ | - |
+| `JWT_SECRET` | Secret pour les tokens JWT | ❌ | - |
+| `BASE_HREF` | Base href pour le déploiement web | ❌ | `/` |
+| `NODE_ENV` | Environnement d'exécution | ❌ | `production` |
+| `SKIP_JWT` | Bypass de l'authentification | ❌ | `false` |
+| `CORS_ORIGIN` | Origines CORS autorisées | ❌ | `*` |
+| `OIDC_ISSUER` | Issuer OIDC pour Keycloak/Azure | ❌ | - |
+| `OIDC_JWKS_URI` | URI JWKS pour validation JWT | ❌ | - |
+
+#### Architecture Docker
+
+L'image utilise un build multi-stage pour optimiser la taille :
+1. **Stage web-builder** : Build de l'application React avec Vite
+2. **Stage api-builder** : Build de l'API TypeScript
+3. **Stage production** : Image finale Alpine avec Node.js, contenant l'API compilée et les fichiers web statiques
+
+L'API sert automatiquement les fichiers statiques du web depuis le répertoire `public/` et redirige toutes les routes non-API vers `index.html` pour le routing côté client React.
+
 ### Tests
 
 ```bash
@@ -151,7 +204,7 @@ cd ../..
 npm run dev
 ```
 
-L'API sera accessible sur http://localhost:3000 et le front-end sur http://localhost:5173
+L'API sera accessible sur http://localhost:3000 et le front-end sur http://localhost:5173 (servi par Vite en mode développement)
 
 ### Avec authentification Keycloak
 
@@ -205,6 +258,20 @@ Le script `npm run keycloak:setup` configure automatiquement :
 | `cmdb-readonly` | `ci:read`, `relation:read` |
 
 L'API sera accessible sur http://localhost:3000 (avec JWT requis) et le front-end sur http://localhost:5173
+
+### Intégration avec d'autres providers d'authentification
+
+CMDB2 supporte tous les providers compatibles OIDC/OAuth2 :
+
+| Provider | Status | Configuration |
+|----------|--------|---------------|
+| ✅ Keycloak | Testé | `OIDC_ISSUER=https://keycloak.com/realms/cmdb` |
+| ✅ Azure AD | Supporté | `OIDC_ISSUER=https://login.microsoftonline.com/{tenant}/v2.0` |
+| ✅ Auth0 | Supporté | `OIDC_ISSUER=https://{domain}.auth0.com/` |
+| ✅ Google | Supporté | `OIDC_ISSUER=https://accounts.google.com` |
+| ✅ Okta | Supporté | `OIDC_ISSUER=https://{domain}.okta.com/oauth2/default` |
+
+Voir [docker/README.md](docker/README.md) pour la configuration détaillée.
 
 ## Architecture
 

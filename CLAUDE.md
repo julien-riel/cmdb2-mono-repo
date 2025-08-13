@@ -68,13 +68,53 @@ npm run typecheck                 # TypeScript type checking
 npm run generate:types            # Generate types from OpenAPI spec
 ```
 
-### Docker Profiles
+### Docker Build et Déploiement
 ```bash
+# Build de l'image Docker unique (API + Web)
+./docker/build-docker.sh                  # Build simple
+./docker/build-docker.sh --tag v1.0.0     # Avec tag personnalisé
+./docker/test-docker-local.sh             # Test local de l'image
+
+# Docker Compose profiles
 docker-compose up -d                      # PostgreSQL only
 docker-compose --profile dev up -d        # PostgreSQL + pgAdmin
 docker-compose --profile auth up -d       # PostgreSQL + Keycloak
 docker-compose --profile full up -d       # All services including API/Web containers
 ```
+
+### Docker Build (Single Image Deployment)
+
+The project supports building a single Docker image containing both API and Web:
+
+```bash
+# Build with defaults
+./build-docker.sh
+
+# Build with custom tag
+./build-docker.sh --name cmdb-prod --tag v1.2.3
+
+# Build with custom base href (for subdirectory deployment)
+./build-docker.sh --base-href /cmdb/
+
+# Test the image locally
+./test-docker-local.sh
+
+# Production deployment
+docker-compose -f docker-compose.prod.yml up -d
+```
+
+**Docker Architecture:**
+- Multi-stage build optimizes image size (~150MB)
+- Web app is built and served by Express from `/public`
+- Supports dynamic BASE_HREF configuration via environment variable
+- Automatic SPA routing (non-API routes → index.html)
+
+**Key Docker Files:**
+- `Dockerfile` - Multi-stage build configuration
+- `docker-compose.prod.yml` - Production deployment stack
+- `build-docker.sh` - Build script with options
+- `test-docker-local.sh` - Local testing script
+- `.dockerignore` - Optimized build context
 
 ## High-Level Architecture
 
@@ -224,6 +264,8 @@ The application maps Keycloak roles to internal permissions in `/packages/web/sr
 
 ### Configuration Files
 - `/docker-compose.yml` - Infrastructure services
+- `/docker-compose.prod.yml` - Production deployment with single image
+- `/Dockerfile` - Multi-stage build for API + Web
 - `/packages/api/.env` - API configuration (create from .env.example)
 - `/packages/api/src/config/environment.ts` - Environment validation
 - `/packages/web/.env` - Web configuration
@@ -235,6 +277,7 @@ The application maps Keycloak roles to internal permissions in `/packages/web/sr
 
 ### API Key Files
 - `src/server.ts` - Server entry point
+- `src/app.ts` - Express configuration with static file serving
 - `src/utils/initialization.ts` - Shared initialization logic
 - `src/services/HistoryService.ts` - Centralized historization
 - `src/middleware/auth.ts` - JWT authentication
@@ -244,6 +287,7 @@ The application maps Keycloak roles to internal permissions in `/packages/web/sr
 - `src/App.tsx` - Root component with routing
 - `src/services/` - API service contracts
 - `src/stores/authStore.ts` - Authentication state
+- `vite.config.ts` - Vite configuration with BASE_HREF support
 
 ## Development Workflow
 
@@ -288,6 +332,7 @@ The application maps Keycloak roles to internal permissions in `/packages/web/sr
 - `JWT_SECRET` - JWT signing secret
 - `SKIP_JWT` - Bypass authentication (dev only)
 - `NODE_ENV` - Environment (development/production)
+- `BASE_HREF` - Base path for web deployment (Docker only)
 
 ### Critical Web Variables
 - `VITE_API_BASE_URL` - API endpoint
