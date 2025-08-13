@@ -193,11 +193,44 @@ export const RelationGraph = ({ ciId, onNodeClick }: RelationGraphProps) => {
     const allCIs = new Map<string, { name: string; className: string }>()
     allCIs.set(ciId, { name: centerCI.name, className: centerCI.class_name || 'Unknown' })
 
-    // Build the full relation list from API shape: arrays of CIRelation
-    const allRelations: CIRelation[] = [
-      ...(Array.isArray(transitiveData.direct) ? transitiveData.direct : []),
-      ...(Array.isArray(transitiveData.transitive) ? transitiveData.transitive : []),
-    ]
+    // Build the full relation list from API shape
+    const allRelations: CIRelation[] = []
+    
+    // Handle depth=1 structure (flat structure with direct relations)
+    if ((transitiveData as any).outgoing_relations || (transitiveData as any).incoming_relations) {
+      if (Array.isArray((transitiveData as any).outgoing_relations)) {
+        allRelations.push(...(transitiveData as any).outgoing_relations)
+      }
+      if (Array.isArray((transitiveData as any).incoming_relations)) {
+        allRelations.push(...(transitiveData as any).incoming_relations)
+      }
+    } else {
+      // Handle depth>=2 structure (nested structure with direct and transitive)
+      
+      // Add direct relations (from direct.outgoing_relations and direct.incoming_relations)
+      if (transitiveData.direct) {
+        if (Array.isArray((transitiveData.direct as any).outgoing_relations)) {
+          allRelations.push(...(transitiveData.direct as any).outgoing_relations)
+        }
+        if (Array.isArray((transitiveData.direct as any).incoming_relations)) {
+          allRelations.push(...(transitiveData.direct as any).incoming_relations)
+        }
+      }
+      
+      // Add transitive relations (from each CI's nested relations)
+      if (Array.isArray(transitiveData.transitive)) {
+        transitiveData.transitive.forEach((transitiveCI: any) => {
+          if (transitiveCI.relations) {
+            if (Array.isArray(transitiveCI.relations.outgoing_relations)) {
+              allRelations.push(...transitiveCI.relations.outgoing_relations)
+            }
+            if (Array.isArray(transitiveCI.relations.incoming_relations)) {
+              allRelations.push(...transitiveCI.relations.incoming_relations)
+            }
+          }
+        })
+      }
+    }
 
     // Enrich CI info map from relations
     allRelations.forEach((rel) => {
