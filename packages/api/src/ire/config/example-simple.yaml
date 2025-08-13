@@ -1,0 +1,106 @@
+# Exemple de configuration IRE simplifiée
+# À utiliser comme template pour vos propres configurations
+
+version: "1.0"
+
+global_config:
+  enabled: true
+  identification:
+    enabled: true
+    default_scope: "global"
+    max_ambiguous_results: 3
+    timeout_ms: 3000
+  reconciliation:
+    enabled: true
+    default_source_priority: 100
+    conflict_behavior: "warn"
+    timeout_ms: 5000
+  performance:
+    cache_enabled: true
+    cache_ttl_seconds: 180
+    batch_size: 50
+    max_parallel_operations: 5
+  monitoring:
+    metrics_enabled: true
+    detailed_logging: false
+    performance_tracking: false
+
+classes:
+  Server:
+    identity_rules:
+      # Règle principale - Serial Number
+      - name: "Server-Serial"
+        priority: 1
+        attributes: ["serial_number"]
+        normalizers:
+          serial_number:
+            type: "serial"
+            options:
+              case: "upper"
+              trim: true
+        scope: "global"
+        description: "Identification par numéro de série"
+
+      # Règle secondaire - Hostname
+      - name: "Server-Hostname"
+        priority: 2
+        attributes: ["hostname"]
+        normalizers:
+          hostname:
+            type: "text"
+            options:
+              case: "lower"
+              trim: true
+        scope: "global"
+        description: "Identification par hostname"
+
+    reconciliation_policies:
+      - attribute: "serial_number"
+        strategy: "never"
+        description: "Le numéro de série ne change jamais"
+      
+      - attribute: "hostname"
+        strategy: "if_changed"
+        source_priorities:
+          "monitoring": 80
+          "manual": 100
+        description: "Hostname mis à jour si changé"
+
+  NetworkDevice:
+    identity_rules:
+      # Règle principale - Serial
+      - name: "NetworkDevice-Serial"
+        priority: 1
+        attributes: ["serial_number"]
+        normalizers:
+          serial_number:
+            type: "serial"
+            options:
+              case: "upper"
+              trim: true
+        scope: "global"
+        description: "Identification par numéro de série"
+
+      # Règle secondaire - Management IP
+      - name: "NetworkDevice-Management-IP"
+        priority: 2
+        attributes: ["management_ip"]
+        normalizers:
+          management_ip:
+            type: "ip"
+            options:
+              format: "standard"
+        scope: "global"
+        description: "Identification par IP de management"
+
+    reconciliation_policies:
+      - attribute: "serial_number"
+        strategy: "never"
+        description: "Le numéro de série ne change jamais"
+      
+      - attribute: "management_ip"
+        strategy: "always"
+        source_priorities:
+          "snmp": 90
+          "manual": 100
+        description: "IP de management toujours mise à jour"

@@ -3,6 +3,7 @@ import Joi from 'joi';
 import { APIResponse } from '../types';
 import { CIStatus, AttributeDataType } from '../types/ci';
 import { RelationCardinality } from '../types/relations';
+// import { IdentityScope } from '../ire/types/identity';
 
 /**
  * Middleware de validation générique utilisant Joi
@@ -376,3 +377,8 @@ export const validateClassUpdate = validate(classValidationSchemas.update);
  */
 export const validateAttributeCreate = validate(attributeValidationSchemas.create);
 export const validateAttributeUpdate = validate(attributeValidationSchemas.update);
+
+/**
+ * Schémas de validation pour IRE - Temporairement désactivé
+ */
+// TODO: Réactiver quand le module IRE sera stabilisé

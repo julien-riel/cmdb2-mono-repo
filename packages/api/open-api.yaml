@@ -34,6 +34,8 @@ tags:
     description: Gestion des types de relations
   - name: History
     description: Historisation et audit des changements
+  - name: IRE
+    description: Identification & Reconciliation Engine
 
 paths:
   /:
@@ -1183,6 +1185,126 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
+  /ire/upsert:
+    post:
+      summary: Upsert avec identification automatique
+      description: |
+        Effectue un upsert (création ou mise à jour) d'un CI avec identification automatique.
+        
+        Le système utilise les règles d'identification configurées pour tenter de trouver un CI existant
+        basé sur les attributs fournis. Si aucun CI n'est trouvé, un nouveau CI est créé.
+        
+        Fonctionnalités:
+        - Identification automatique via les règles IRE
+        - Création ou mise à jour selon le résultat d'identification
+        - Mode dry-run pour tester sans modification
+        - Gestion des scopes (global, environment, site)
+        - Traçabilité complète des identifiants
+      tags:
+        - IRE
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IREUpsertRequest'
+            examples:
+              server_creation:
+                summary: Création d'un serveur
+                value:
+                  class_id: 1
+                  name: "WebServer001"
+                  attributes:
+                    serial_number: "SN123456789"
+                    hostname: "web01.prod.local"
+                    cpu_count: 8
+                    memory_gb: 32
+                  source: "discovery_tool"
+              dry_run_example:
+                summary: Test en mode dry-run
+                value:
+                  class_id: 1
+                  name: "TestServer"
+                  attributes:
+                    serial_number: "DRYRUN123"
+                    hostname: "test.local"
+                  dry_run: true
+                  source: "validation"
+      responses:
+        '200':
+          description: Upsert réussi
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/APIResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/IREUpsertResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /ire/validate:
+    post:
+      summary: Validation sans modification
+      description: |
+        Valide une requête d'upsert sans effectuer de modification.
+        
+        Permet de:
+        - Tester l'identification sans créer/modifier de CI
+        - Voir quelles règles s'appliquent aux attributs fournis
+        - Obtenir des suggestions en cas d'attributs manquants
+        - Prévisualiser le résultat d'identification
+      tags:
+        - IRE
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IREValidationRequest'
+            examples:
+              basic_validation:
+                summary: Validation de base
+                value:
+                  class_id: 1
+                  attributes:
+                    serial_number: "VALIDATE123"
+                    hostname: "validate.test.local"
+              incomplete_attributes:
+                summary: Attributs incomplets
+                value:
+                  class_id: 1
+                  attributes:
+                    hostname: "incomplete.test.local"
+      responses:
+        '200':
+          description: Validation réussie
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/APIResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/IREValidationResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
 components:
   parameters:
     CIIdParam:
@@ -1914,6 +2036,268 @@ components:
         - rel_id
         - operation
         - changed_at
+
+    # IRE Schemas
+    IREUpsertRequest:
+      type: object
+      properties:
+        class_id:
+          type: integer
+          description: ID de la classe de CI
+          example: 1
+        attributes:
+          type: object
+          description: Attributs du CI
+          example:
+            serial_number: "SN123456789"
+            hostname: "server01.prod.local"
+            cpu_count: 8
+        scope:
+          type: string
+          enum: [global, environment, site]
+          description: Scope d'unicité pour l'identification
+          default: global
+        scope_value:
+          type: string
+          description: Valeur du scope (requis si scope != global)
+          example: "production"
+        source:
+          type: string
+          description: Source de l'opération
+          example: "discovery_tool"
+        dry_run:
+          type: boolean
+          description: Mode test sans modification
+          default: false
+        name:
+          type: string
+          description: Nom du CI (utilisé si création)
+          example: "WebServer001"
+        external_key:
+          type: string
+          description: Clé externe du CI
+        status:
+          type: string
+          description: Statut du CI
+          example: "active"
+        env_id:
+          type: integer
+          description: ID de l'environnement
+        strict_mode:
+          type: boolean
+          description: Échoue en cas d'ambiguïté
+          default: false
+      required:
+        - class_id
+        - attributes
+
+    IREValidationRequest:
+      type: object
+      properties:
+        class_id:
+          type: integer
+          description: ID de la classe de CI
+          example: 1
+        attributes:
+          type: object
+          description: Attributs à valider
+          example:
+            serial_number: "VALIDATE123"
+            hostname: "validate.test.local"
+        scope:
+          type: string
+          enum: [global, environment, site]
+          description: Scope d'unicité
+          default: global
+        scope_value:
+          type: string
+          description: Valeur du scope
+      required:
+        - class_id
+        - attributes
+
+    IREUpsertResult:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Succès de l'opération
+        ci_info:
+          $ref: '#/components/schemas/UpsertCIInfo'
+        identifiers:
+          type: array
+          items:
+            $ref: '#/components/schemas/UpsertIdentifierInfo'
+        diffs:
+          type: array
+          items:
+            $ref: '#/components/schemas/UpsertDiff'
+        identification_result:
+          type: object
+          properties:
+            rule_applied:
+              type: string
+              description: Nom de la règle appliquée
+            confidence_score:
+              type: number
+              minimum: 0
+              maximum: 1
+              description: Score de confiance
+            ambiguous_matches:
+              type: integer
+              description: Nombre de correspondances ambiguës
+        dry_run_mode:
+          type: boolean
+          description: Indique si l'opération était en mode dry-run
+        warnings:
+          type: array
+          items:
+            type: string
+          description: Avertissements
+        error:
+          type: string
+          description: Message d'erreur si échec
+      required:
+        - success
+        - ci_info
+        - identifiers
+        - diffs
+
+    IREValidationResult:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Succès de la validation
+        ci_found:
+          type: object
+          properties:
+            ci_id:
+              type: integer
+            name:
+              type: string
+            confidence_score:
+              type: number
+              minimum: 0
+              maximum: 1
+            rule_applied:
+              type: string
+        applicable_rules:
+          type: array
+          items:
+            type: object
+            properties:
+              rule_id:
+                type: integer
+              name:
+                type: string
+              priority:
+                type: integer
+              missing_attributes:
+                type: array
+                items:
+                  type: string
+              can_apply:
+                type: boolean
+        validation_errors:
+          type: array
+          items:
+            type: string
+        suggestions:
+          type: array
+          items:
+            type: string
+      required:
+        - success
+        - applicable_rules
+
+    UpsertCIInfo:
+      type: object
+      properties:
+        ci_id:
+          type: integer
+          description: ID du CI
+        name:
+          type: string
+          description: Nom du CI
+        class_id:
+          type: integer
+          description: ID de la classe
+        class_name:
+          type: string
+          description: Nom de la classe
+        status:
+          type: string
+          description: Statut du CI
+        is_new:
+          type: boolean
+          description: Indique si le CI a été créé
+        previous_values:
+          type: object
+          description: Valeurs précédentes (si mise à jour)
+        updated_attributes:
+          type: array
+          items:
+            type: string
+          description: Attributs mis à jour
+      required:
+        - ci_id
+        - name
+        - class_id
+        - class_name
+        - status
+        - is_new
+
+    UpsertIdentifierInfo:
+      type: object
+      properties:
+        identifier_id:
+          type: integer
+          description: ID de l'identifiant
+        rule_id:
+          type: integer
+          description: ID de la règle
+        rule_name:
+          type: string
+          description: Nom de la règle
+        identifier_value:
+          type: string
+          description: Valeur de l'identifiant
+        normalized_value:
+          type: string
+          description: Valeur normalisée
+        is_new:
+          type: boolean
+          description: Nouvel identifiant créé
+        was_updated:
+          type: boolean
+          description: Identifiant mis à jour
+      required:
+        - identifier_id
+        - rule_id
+        - rule_name
+        - identifier_value
+        - normalized_value
+        - is_new
+        - was_updated
+
+    UpsertDiff:
+      type: object
+      properties:
+        attribute:
+          type: string
+          description: Nom de l'attribut
+        old_value:
+          description: Ancienne valeur
+        new_value:
+          description: Nouvelle valeur
+        action:
+          type: string
+          enum: [created, updated, unchanged]
+          description: Type d'action
+      required:
+        - attribute
+        - action
 
   responses:
     BadRequest:

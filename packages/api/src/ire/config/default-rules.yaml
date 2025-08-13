@@ -1,0 +1,254 @@
+# Configuration IRE par défaut
+# Version 1.0 - Configuration initiale avec règles de base
+
+version: "1.0"
+
+global_config:
+  enabled: true
+  identification:
+    enabled: true
+    default_scope: "global"
+    max_ambiguous_results: 5
+    timeout_ms: 5000
+  reconciliation:
+    enabled: true
+    default_source_priority: 100
+    conflict_behavior: "warn"
+    timeout_ms: 10000
+  performance:
+    cache_enabled: true
+    cache_ttl_seconds: 300
+    batch_size: 100
+    max_parallel_operations: 10
+  monitoring:
+    metrics_enabled: true
+    detailed_logging: false
+    performance_tracking: true
+
+classes:
+  Server:
+    identity_rules:
+      # Règle primaire - Serial Number
+      - name: "Server-Serial"
+        priority: 1
+        attributes: ["serial_number"]
+        normalizers:
+          serial_number:
+            type: "serial"
+            options:
+              case: "upper"
+              trim: true
+        scope: "global"
+        description: "Identification par numéro de série du serveur"
+
+      # Règle secondaire - FQDN
+      - name: "Server-FQDN"
+        priority: 2
+        attributes: ["fqdn"]
+        normalizers:
+          fqdn:
+            type: "fqdn"
+            options:
+              case: "lower"
+              trim: true
+        scope: "global"
+        description: "Identification par nom de domaine complet"
+
+      # Règle tertiaire - Hostname + Environment
+      - name: "Server-Hostname-Environment"
+        priority: 3
+        attributes: ["hostname", "environment"]
+        normalizers:
+          hostname:
+            type: "text"
+            options:
+              case: "lower"
+              trim: true
+          environment:
+            type: "text"
+            options:
+              case: "lower"
+              trim: true
+        scope: "environment"
+        description: "Identification par hostname dans un environnement spécifique"
+
+      # Règle quaternaire - MAC Address (interface principale)
+      - name: "Server-Primary-MAC"
+        priority: 4
+        attributes: ["primary_mac_address"]
+        normalizers:
+          primary_mac_address:
+            type: "mac"
+            options:
+              format: "colon"
+              case: "lower"
+        scope: "global"
+        description: "Identification par adresse MAC de l'interface principale"
+
+      # Règle de fallback - IP + Site
+      - name: "Server-IP-Site"
+        priority: 5
+        attributes: ["ip_address", "site"]
+        normalizers:
+          ip_address:
+            type: "ip"
+            options:
+              format: "standard"
+          site:
+            type: "text"
+            options:
+              case: "upper"
+              trim: true
+        scope: "site"
+        description: "Identification par adresse IP dans un site spécifique"
+
+    reconciliation_policies:
+      # Politique pour les attributs système critiques
+      - attribute: "serial_number"
+        strategy: "never"
+        description: "Le numéro de série ne doit jamais être modifié automatiquement"
+      
+      - attribute: "hostname"
+        strategy: "if_changed"
+        source_priorities:
+          "monitoring": 90
+          "asset_management": 95
+          "manual": 100
+        description: "Hostname mis à jour uniquement s'il a changé, priorité aux saisies manuelles"
+      
+      - attribute: "ip_address"
+        strategy: "always"
+        source_priorities:
+          "dhcp": 70
+          "network_scan": 85
+          "monitoring": 90
+          "manual": 100
+        description: "IP toujours mise à jour avec priorité au monitoring"
+      
+      - attribute: "environment"
+        strategy: "if_null"
+        source_priorities:
+          "cmdb": 95
+          "manual": 100
+        description: "Environnement défini seulement s'il est vide"
+      
+      - attribute: "tags"
+        strategy: "merge_array"
+        merge_config:
+          unique: true
+          max_items: 20
+        description: "Fusion des tags de toutes les sources"
+
+  NetworkDevice:
+    identity_rules:
+      # Règle primaire - Serial Number
+      - name: "NetworkDevice-Serial"
+        priority: 1
+        attributes: ["serial_number"]
+        normalizers:
+          serial_number:
+            type: "serial"
+            options:
+              case: "upper"
+              trim: true
+        scope: "global"
+        description: "Identification par numéro de série de l'équipement réseau"
+
+      # Règle secondaire - MAC Address System
+      - name: "NetworkDevice-System-MAC"
+        priority: 2
+        attributes: ["system_mac_address"]
+        normalizers:
+          system_mac_address:
+            type: "mac"
+            options:
+              format: "colon"
+              case: "lower"
+        scope: "global"
+        description: "Identification par adresse MAC système"
+
+      # Règle tertiaire - Management IP
+      - name: "NetworkDevice-Management-IP"
+        priority: 3
+        attributes: ["management_ip"]
+        normalizers:
+          management_ip:
+            type: "ip"
+            options:
+              format: "standard"
+        scope: "global"
+        description: "Identification par IP de management"
+
+      # Règle quaternaire - Hostname + Site
+      - name: "NetworkDevice-Hostname-Site"
+        priority: 4
+        attributes: ["hostname", "site"]
+        normalizers:
+          hostname:
+            type: "text"
+            options:
+              case: "lower"
+              trim: true
+          site:
+            type: "text"
+            options:
+              case: "upper"
+              trim: true
+        scope: "site"
+        description: "Identification par hostname dans un site spécifique"
+
+      # Règle de fallback - SNMP System ID
+      - name: "NetworkDevice-SNMP-ID"
+        priority: 5
+        attributes: ["snmp_system_id"]
+        normalizers:
+          snmp_system_id:
+            type: "text"
+            options:
+              case: "preserve"
+              trim: true
+        scope: "global"
+        description: "Identification par identifiant système SNMP"
+
+    reconciliation_policies:
+      # Politique pour les attributs réseau critiques
+      - attribute: "serial_number"
+        strategy: "never"
+        description: "Le numéro de série ne doit jamais être modifié"
+      
+      - attribute: "system_mac_address"
+        strategy: "never"
+        description: "L'adresse MAC système ne doit jamais être modifiée"
+      
+      - attribute: "management_ip"
+        strategy: "always"
+        source_priorities:
+          "snmp": 85
+          "network_scan": 90
+          "manual": 100
+        description: "IP de management toujours mise à jour"
+      
+      - attribute: "hostname"
+        strategy: "if_changed"
+        source_priorities:
+          "snmp": 80
+          "dns": 85
+          "network_scan": 90
+          "manual": 100
+        description: "Hostname mis à jour s'il a changé"
+      
+      - attribute: "firmware_version"
+        strategy: "always"
+        source_priorities:
+          "snmp": 90
+          "ssh": 95
+          "manual": 100
+        description: "Version firmware toujours mise à jour"
+      
+      - attribute: "port_count"
+        strategy: "if_higher"
+        source_priorities:
+          "snmp": 90
+          "manual": 100
+        description: "Nombre de ports mis à jour seulement s'il est plus élevé"
+

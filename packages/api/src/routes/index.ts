@@ -3,6 +3,7 @@ import { APIResponse } from '../types';
 import ciRoutes from './ci';
 import relationRoutes from './relations';
 import classRoutes from './classes';
+// import ireRoutes from './ire';
 
 const router = Router();
 
@@ -22,6 +23,7 @@ router.get('/', (req, res) => {
         classes: '/api/classes',
         environments: '/api/environments',
         'relation-types': '/api/relation-types',
+        // ire: '/api/ire',
       },
     },
   };
@@ -50,5 +52,6 @@ router.get('/health', (req, res) => {
 router.use('/', ciRoutes);
 router.use('/', relationRoutes);
 router.use('/', classRoutes);
+// router.use('/', ireRoutes);
 
 export default router;

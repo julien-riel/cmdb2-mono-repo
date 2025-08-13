@@ -12,6 +12,9 @@ export interface APIResponse<T = any> {
     page?: number;
     limit?: number;
     totalPages?: number;
+    processing_time_ms?: number;
+    dry_run?: boolean;
+    [key: string]: any;
   };
 }
 
