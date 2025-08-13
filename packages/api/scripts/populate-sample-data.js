@@ -1076,8 +1076,8 @@ async function main() {
     await createClasses();
     await createAttributeDefinitions();
     await createRelationTypes();
-    await createConfigurationItems();
-    await createRelations();
+    // await createConfigurationItems();
+    // await createRelations();
 
     console.log("\n🎉 Génération des données d'exemple terminée avec succès !");
     console.log('\n📊 Résumé des entités créées:');
