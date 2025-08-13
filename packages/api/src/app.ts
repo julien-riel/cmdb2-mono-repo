@@ -42,8 +42,19 @@ class CMDBApp {
    * Initialise les middlewares globaux
    */
   private initializeMiddlewares(): void {
-    // Sécurité
-    this.app.use(helmet());
+    // Sécurité avec CSP modifiée pour permettre les scripts et styles inline
+    this.app.use(helmet({
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'self'"],
+          styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+          scriptSrc: ["'self'", "'unsafe-inline'"],
+          fontSrc: ["'self'", "https://fonts.gstatic.com"],
+          imgSrc: ["'self'", "data:", "https:"],
+          connectSrc: ["'self'"],
+        },
+      },
+    }));
 
     // CORS
     this.app.use(
