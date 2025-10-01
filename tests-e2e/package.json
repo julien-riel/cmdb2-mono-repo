@@ -1,0 +1,30 @@
+{
+  "name": "cmdb2-e2e-tests",
+  "version": "1.0.0",
+  "description": "Tests E2E Playwright pour CMDB2",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:debug": "playwright test --debug",
+    "test:ui": "playwright test --ui",
+    "test:report": "playwright show-report",
+    "test:codegen": "playwright codegen http://localhost:5173",
+    "test:dashboard": "playwright test tests/01-dashboard.spec.ts",
+    "test:ci": "playwright test tests/02-ci-list.spec.ts tests/03-ci-detail.spec.ts tests/04-ci-create.spec.ts",
+    "test:classes": "playwright test tests/05-classes.spec.ts",
+    "test:audit": "playwright test tests/06-audit.spec.ts"
+  },
+  "keywords": [
+    "playwright",
+    "e2e",
+    "testing",
+    "cmdb"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/test": "^1.48.0",
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2"
+  }
+}
